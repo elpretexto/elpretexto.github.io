@@ -20,6 +20,7 @@ async function init() {
   render();
   gate();
   setInterval(render, 30000);
+  setInterval(S.refresh, 120000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

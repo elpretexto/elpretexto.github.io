@@ -1,6 +1,7 @@
 import * as S from './state.js';
 import { icon } from './icons.js';
 import { $, esc, vibrate, tick, toast } from './ui.js';
+import { api } from './api.js';
 
 const LEGAL = 'Venta exclusiva a mayores de 18 años. Se verificará la cédula en la entrega.';
 let f, step, errs, root, done;
@@ -135,29 +136,45 @@ function next() {
   vibrate(10); step = 2; paint(); $('#p-body').scrollTop = 0;
 }
 
-function send() {
+let sending = false;
+async function send() {
+  if (sending) return;
   if (!validate()) { step = 1; paint(); return; }
-  const cfg = S.store.cfg, zone = cfg.zones.find(z => z.id === f.zone);
-  const all = S.lines();
-  const order = {
-    id: S.nextId(), ts: Date.now(), status: 'nuevo', src: 'web',
+  sending = true;
+  const btn = $('#go'), err = $('#err'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Enviando…'; err.textContent = '';
+  // Se abre la ventana de WhatsApp en el toque (los celulares bloquean ventanas abiertas después de esperar la red).
+  let w = null; try { w = window.open('about:blank', '_blank'); } catch { w = null; }
+  const cfg = S.store.cfg, zone = cfg.zones.find(z => z.id === f.zone), all = S.lines();
+  const base = {
     items: all.map(l => ({ id: l.p.id, name: l.p.short, size: l.p.size, qty: l.q, price: l.p.price, cat: l.p.cat })),
-    subtotal: S.subtotal(), fee: fee(), total: total(), mode: f.mode,
-    zone: f.mode === 'entrega' ? zone?.name : '', address: f.mode === 'entrega' ? f.address.trim() : '', geo: f.geo,
-    name: f.name.trim(), phone: f.phone.trim(), pay: f.pay, cashWith: parseFloat(String(f.cashWith).replace(',', '.')) || 0,
-    hasCombo: all.some(l => l.p.cat === 'combos'), hasCig: all.some(l => l.p.addon), upsell: all.some(l => l.p.id === 'kit-hielo-cola')
+    mode: f.mode, zone: f.mode === 'entrega' ? zone?.name : '', address: f.mode === 'entrega' ? f.address.trim() : '', geo: f.geo,
+    name: f.name.trim(), phone: f.phone.trim(), pay: f.pay, cashWith: parseFloat(String(f.cashWith).replace(',', '.')) || 0
   };
-  S.pushOrder(order);
-  S.track('order_sent');
-  S.wr(S.K.cust, { name: order.name, phone: order.phone, address: f.address.trim(), zone: f.zone, mode: f.mode, pay: f.pay });
-  const keep = {}; all.filter(l => !l.p.addon).forEach(l => keep[l.p.id] = l.q);
-  S.wr(S.K.last, { items: keep, total: order.subtotal - all.filter(l => l.p.addon).reduce((s, l) => s + l.p.price * l.q, 0), ts: order.ts });
-  S.clearCart();
-  const url = S.waLink(order);
-  try { window.open(url, '_blank', 'noopener'); } catch { /* el botón final lo permite */ }
-  vibrate([20, 40, 20]);
-  done = { order, url };
-  paint();
+  try {
+    const r = await api.pedidoCrear({ ...base, lines: all.map(l => ({ id: l.p.id, qty: l.q })) });
+    const order = { ...base, id: String(r.numero).padStart(4, '0'), ts: Date.now(), subtotal: r.subtotal_cent / 100, fee: r.envio_cent / 100, total: r.total_cent / 100 };
+    S.wr(S.K.cust, { name: order.name, phone: order.phone, address: f.address.trim(), zone: f.zone, mode: f.mode, pay: f.pay });
+    const keep = {}; all.filter(l => !l.p.addon).forEach(l => keep[l.p.id] = l.q);
+    S.wr(S.K.last, { items: keep, total: all.filter(l => !l.p.addon).reduce((s, l) => s + l.p.price * l.q, 0), ts: order.ts });
+    S.clearCart();
+    const url = S.waLink(order);
+    if (w) { try { w.location.href = url; } catch { /* el botón final lo permite */ } }
+    vibrate([20, 40, 20]);
+    done = { order, url };
+    paint();
+  } catch (e) {
+    if (w) { try { w.close(); } catch { /* nada */ } }
+    btn.disabled = false; btn.textContent = label;
+    if (e.biz) {
+      err.textContent = e.message; vibrate([30, 40, 30]); S.refresh();
+    } else {
+      // Sin conexión con el servidor: el cliente no pierde el pedido, puede mandarlo igual por WhatsApp.
+      const d = new Date(), id = 'W' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+      const url = S.waLink({ ...base, id, subtotal: S.subtotal(), fee: fee(), total: total() });
+      err.innerHTML = 'No pudimos registrar el pedido (sin conexión). Reintenta, o <a href="' + url + '" target="_blank" rel="noopener" style="color:var(--bone)">envíalo por WhatsApp</a>.';
+    }
+  } finally { sending = false; }
 }
 
 function paintDone(body, foot) {

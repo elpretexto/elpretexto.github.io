@@ -1,9 +1,6 @@
-// Estado compartido (app cliente + panel). Fase 1: JSON + localStorage.
-// Más adelante: reemplazar load()/save*() por una API real.
-export const K = {
-  cfg: 'pz_config', prods: 'pz_products', cart: 'pz_cart', orders: 'pz_orders', events: 'pz_events',
-  cust: 'pz_customer', age: 'pz_age', last: 'pz_last', seq: 'pz_seq', snd: 'pz_snd', seeded: 'pz_seeded'
-};
+// Estado de la tienda. Catálogo y ajustes vienen de Supabase (js/api.js); data/*.json es respaldo sin conexión.
+import { api } from './api.js';
+export const K = { cart: 'pz_cart', cust: 'pz_customer', age: 'pz_age', last: 'pz_last', snd: 'pz_snd' };
 export const rd = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 export const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 export const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
@@ -13,26 +10,26 @@ const subs = new Set();
 export const on = fn => { subs.add(fn); return () => subs.delete(fn); };
 const emit = () => subs.forEach(f => f());
 
-let bc = null;
-try { bc = new BroadcastChannel('pz'); } catch { /* sin soporte */ }
-export const onBroadcast = fn => { if (bc) bc.onmessage = e => fn(e.data); addEventListener('storage', e => { if (e.key === K.orders) fn({ type: 'orders' }); }); };
-
 export async function load(base = '') {
-  const [c, p] = await Promise.all([fetch(base + 'data/config.json').then(r => r.json()), fetch(base + 'data/products.json').then(r => r.json())]);
-  store.cfg = rd(K.cfg, null) || c;
-  store.cats = p.categories;
-  store.prods = rd(K.prods, null) || p.products;
-  store.defaults = { cfg: c, prods: p.products };
+  let cat = null;
+  try { cat = await api.catalogo(); } catch { cat = null; }
+  if (!cat || !cat.products || !cat.cfg) {
+    const [c, p] = await Promise.all([fetch(base + 'data/config.json').then(r => r.json()), fetch(base + 'data/products.json').then(r => r.json())]);
+    cat = { cfg: c, categories: p.categories, products: p.products }; store.online = false;
+  } else store.online = true;
+  store.cfg = cat.cfg; store.cats = cat.categories; store.prods = cat.products;
   const cart = rd(K.cart, null);
   if (cart && cart.items) store.cart = cart;
   sanitizeCart();
   return store;
 }
-export const saveCfg = () => { wr(K.cfg, store.cfg); emit(); };
-export const saveProds = () => { wr(K.prods, store.prods); emit(); };
 export const isOut = p => !!p.soldOut || (p.stock != null && p.stock <= 0);
 export const prod = id => store.prods.find(p => p.id === id);
 export const cat = id => store.cats.find(c => c.id === id);
+
+export async function refresh() {
+  try { const c = await api.catalogo(); if (!c || !c.products) return; store.cfg = c.cfg; store.cats = c.categories; store.prods = c.products; sanitizeCart(); emit(); } catch { /* sin conexión: se queda lo que hay */ }
+}
 
 // ---------- Carrito ----------
 function sanitizeCart() {
@@ -100,15 +97,10 @@ export function status(now = new Date()) {
 export const ageState = () => { const a = rd(K.age, null); if (!a || Date.now() - a.ts > 864e5) return null; return a.ok; };
 export const setAge = ok => wr(K.age, { ok, ts: Date.now() });
 
-// ---------- Eventos (embudo) y pedidos ----------
-export function track(name, extra) {
-  const ev = rd(K.events, []); ev.push({ n: name, t: Date.now(), ...extra });
-  wr(K.events, ev.slice(-500));
-}
-export const orders = () => rd(K.orders, []);
-export function saveOrders(list) { wr(K.orders, list); if (bc) bc.postMessage({ type: 'orders' }); }
-export function nextId() { const n = rd(K.seq, 122) + 1; wr(K.seq, n); return String(n).padStart(4, '0'); }
-export function pushOrder(o) { const l = orders(); l.unshift(o); saveOrders(l); if (bc) bc.postMessage({ type: 'new', id: o.id }); return o; }
+// ---------- Eventos (embudo) ----------
+const EVT = new Set(['visit', 'age_ok', 'cart', 'upsell_shown', 'upsell_accepted']);
+const sid = () => { try { let v = sessionStorage.getItem('pz_sid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)); sessionStorage.setItem('pz_sid', v); } return v; } catch { return 'anon-' + Date.now(); } };
+export function track(name) { if (EVT.has(name)) api.evento(sid(), name).catch(() => {}); }
 
 export function waLink(order) {
   const cfg = store.cfg;

@@ -75,3 +75,4 @@ h2.sec{font-size:18px;margin:22px 0 10px;font-weight:800}
   .cfg{grid-template-columns:1fr 1fr}.cfg .wide{grid-column:1/-1}
   .pr-card{grid-template-columns:2fr 1fr 1fr 1.4fr 1.4fr auto auto;align-items:end}.pr-card .w{grid-column:auto}
 }
+.login .err{color:var(--red,#FF5257);font-size:14px;min-height:1.2em}
