@@ -1,0 +1,12 @@
+/* Decoración de temporada: solo visual, no intercepta toques. */
+.xm-lights,.xm-snow{position:fixed;left:0;right:0;pointer-events:none}
+.xm-lights{top:0;height:12px;z-index:30;display:flex;justify-content:space-between;padding:0 6px;max-width:430px;margin:0 auto}
+.xm-lights::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-bottom:1.5px solid rgba(255,255,255,.18);border-radius:0 0 50% 50%/0 0 100% 100%}
+.xm-lights i{position:relative;width:6px;height:9px;margin-top:3px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 6px 1px var(--c);animation:xm-tw 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.xm-lights i::before{content:"";position:absolute;left:1px;top:-3px;width:4px;height:3px;background:#222;border-radius:1px}
+@keyframes xm-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.xm-snow{top:0;bottom:0;z-index:31;overflow:hidden}
+.xm-snow b{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:xm-fall var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes xm-fall{to{transform:translate3d(var(--w),calc(100dvh + 24px),0)}}
+.xm-snow.top{display:none}
+@media (prefers-reduced-motion:reduce){.xm-snow{display:none}.xm-lights i{animation:none}}
