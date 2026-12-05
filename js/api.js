@@ -40,5 +40,16 @@ export const api = {
   configGuardar: d => call('config_guardar', { p_data: d }),
   equipoLista: () => call('equipo_lista'),
   equipoGuardar: (correo, nombre, rol, activo) => call('equipo_guardar', { p_correo: correo, p_nombre: nombre, p_rol: rol, p_activo: activo }),
-  resultados: () => call('resultados', {}, 20000)
+  resultados: () => call('resultados', {}, 20000),
+  // Club y juegos
+  juegoEstado: (disp, token) => call('juego_estado', { p_dispositivo: disp, p_token: token || null }, 8000),
+  juegoIniciar: (disp, token, apodo) => call('juego_iniciar', { p_dispositivo: disp, p_token: token || null, p_apodo: apodo }, 10000),
+  juegoTerminar: (id, disp, puntaje) => call('juego_terminar', { p_id: id, p_dispositivo: disp, p_puntaje: puntaje }, 10000),
+  socioRegistrar: (tel, nac, apodo, acepto) => call('socio_registrar', { p_telefono: tel, p_nacimiento: nac, p_apodo: apodo || null, p_acepto: acepto }, 10000),
+  socioTarjeta: token => call('socio_tarjeta', { p_token: token }, 8000),
+  premioRevelar: (disp, token) => call('premio_revelar', { p_dispositivo: disp, p_token: token || null }, 8000),
+  clubPanel: () => call('club_panel'),
+  clubValidar: codigo => call('club_validar', { p_codigo: codigo }),
+  clubCanjear: (tipo, id) => call('club_canjear', { p_tipo: tipo, p_id: id }),
+  juegoAjustesGuardar: d => call('juego_ajustes_guardar', { p_d: d })
 };

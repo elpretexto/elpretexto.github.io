@@ -48,8 +48,8 @@ async function run(fn) {
 }
 
 const tabsFor = () => role === 'dueno'
-  ? [['resultados', 'Resultados'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['config', 'Configuración'], ['equipo', 'Equipo']]
-  : [['pedidos', 'Pedidos'], ['productos', 'Productos']];
+  ? [['resultados', 'Resultados'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['club', 'Club'], ['config', 'Configuración'], ['equipo', 'Equipo']]
+  : [['pedidos', 'Pedidos'], ['productos', 'Productos'], ['club', 'Club']];
 
 function shell(me) {
   const ts = tabsFor(); tab = ts[0][0];
@@ -60,8 +60,8 @@ function shell(me) {
   view();
   clearInterval(poll); poll = setInterval(refreshOrders, 10000); refreshOrders();
 }
-const VIEWS = () => ({ resultados, pedidos, productos, config, equipo });
-function view() { const v = $('#view'); if (!v) return; v.onchange = null; v.dataset.q = tab === 'productos' ? (v.dataset.q || '') : ''; VIEWS()[tab](v); }
+const VIEWS = () => ({ resultados, pedidos, productos, club, config, equipo });
+function view() { const v = $('#view'); if (!v) return; if (scanStop) scanStop(); v.onchange = null; v.dataset.q = tab === 'productos' ? (v.dataset.q || '') : ''; VIEWS()[tab](v); }
 
 // ---------- Pedidos ----------
 async function refreshOrders() {
@@ -241,4 +241,54 @@ async function resultados(v) {
       <div class="lg"><span style="--c:#FF5257">Recurrentes ${C.recurrentes} (${(C.recurrentes / ct * 100).toFixed(0)}%)</span><span style="--c:#E2CFC8">Nuevos ${C.nuevos} (${(C.nuevos / ct * 100).toFixed(0)}%)</span></div>
       <h3 style="margin-top:16px">Combos y sugerencias</h3>
       <div class="bars">${bar('Sugerencia hielo y cola aceptada', S.aceptadas, Math.max(S.mostradas, 1), `${S.mostradas ? (S.aceptadas / S.mostradas * 100).toFixed(0) : 0}% de ${S.mostradas}`)}${bar('Pedidos con combo', S.con_combo, Math.max(P.d30, 1), `${P.d30 ? (S.con_combo / P.d30 * 100).toFixed(0) : 0}% de ${P.d30}`)}</div></section></div>`;
+}
+
+// ---------- Club y juegos ----------
+let scanStop = null;
+const fdate = iso => iso ? new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '';
+const cd = c => c.slice(0, 4) + '-' + c.slice(4);
+async function club(v) {
+  v.innerHTML = '<div class="empty">Cargando…</div>';
+  let d; try { d = await run(() => api.clubPanel()); } catch { return; }
+  const own = role === 'dueno', a = d.ajustes, T = d.totales;
+  v.innerHTML = `<h2 class="sec">Validar QR o código</h2><div class="card"><form id="vf" style="display:grid;gap:10px"><label class="f">Código del premio, QR o celular del socio<input class="in" id="vcode" placeholder="Ej. ABCD-1234 o 0991234567" autocomplete="off"></label>
+      <div class="row2"><button class="btn" type="submit">Validar</button>${'BarcodeDetector' in window ? '<button class="btn ghost" id="scan" type="button">Escanear con la cámara</button>' : ''}</div></form><div id="vres" style="margin-top:12px"></div></div>
+    <h2 class="sec">Marcador de hoy ${d.abierto ? '· juego abierto' : '· juego cerrado'}</h2><div class="card">${d.top.length ? d.top.map((t, i) => `<div class="br"><span>${i + 1}. ${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="t"><i style="width:${Math.max(4, t.puntaje / d.top[0].puntaje * 100)}%"></i></span><em>${t.puntaje} m</em></div>`).join('') : '<p class="note">Aún nadie ha jugado hoy.</p>'}</div>
+    <h2 class="sec">Premios de los últimos días</h2><div class="orders">${d.premios.length ? d.premios.map(p => `<div class="oc" style="--c:${p.estado === 'pendiente' ? '#FFB84D' : p.estado === 'entregado' ? '#43D98B' : '#8a817d'}"><div class="hd"><b>${fdate(p.dia)} · ${esc(p.apodo || 'Anónimo')}${p.club ? ' ⭐' : ''}</b><span class="tg">${p.estado}</span><small>${p.puntaje} m</small></div><div class="it">${esc(p.texto)} · código ${esc(cd(p.codigo))}</div></div>`).join('') : '<div class="empty wide">Todavía no hay ganadores. El ganador se define al cerrar cada día.</div>'}</div>
+    ${own ? `<h2 class="sec">Configuración del juego</h2><div class="cfg"><div class="card"><label class="sw"><input type="checkbox" data-j="activo" ${a.activo ? 'checked' : ''}><i></i>Juego activo</label>
+      <label class="f" style="margin-top:8px">Premio del día (se ve en la tienda)<input class="in" data-j="premio_texto" maxlength="80" value="${esc(a.premio_texto)}"></label>
+      <label class="f" style="margin-top:8px">Regalo de cumpleaños<input class="in" data-j="regalo_cumple" maxlength="80" value="${esc(a.regalo_cumple)}"></label></div>
+      <div class="card"><div class="row2"><label class="f">Abre el juego<input class="in" type="time" data-j="abre" value="${a.abre}"></label><label class="f">Cierra (fin del día)<input class="in" type="time" data-j="cierra" value="${a.cierra}"></label></div>
+      <div class="row2" style="margin-top:8px"><label class="f">Intentos sin Club<input class="in" type="number" min="1" max="50" data-j="intentos_sin_club" value="${a.intentos_sin_club}"></label><label class="f">Intentos con Club<input class="in" type="number" min="1" max="50" data-j="intentos_club" value="${a.intentos_club}"></label></div>
+      <div class="row2" style="margin-top:8px"><label class="f">Minutos para reclamar (sin Club)<input class="in" type="number" min="1" data-j="caduca_min" value="${a.caduca_min}"></label><label class="f">Días guardado (con Club)<input class="in" type="number" min="1" data-j="guardado_dias" value="${a.guardado_dias}"></label></div>
+      <p class="note">El marcador se reinicia a la hora de cierre. El premio es para el primer puesto del día.</p></div></div>
+    <h2 class="sec">Club</h2><div class="kpis"><div class="kpi"><small>Socios</small><b>${T.total}</b></div><div class="kpi"><small>Nuevos 7 días</small><b>${T.ultimos7}</b></div><div class="kpi"><small>Partidas hoy</small><b>${T.partidas_hoy}</b></div></div>
+    <h2 class="sec">Cumpleaños próximos (30 días)</h2><div class="orders">${d.cumples.length ? d.cumples.map(c => `<div class="oc" style="--c:#FF5257"><div class="hd"><b>${esc(c.apodo || 'Socio')}</b><small>${new Date(c.nacimiento + 'T12:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })}</small></div><div class="it"><a href="https://wa.me/${esc(c.telefono)}" target="_blank" rel="noopener" style="color:var(--bone)">+${esc(c.telefono)}</a>${c.regalo_entregado ? ' · regalo entregado' : ''}</div></div>`).join('') : '<div class="empty wide">Sin cumpleaños en los próximos 30 días.</div>'}</div>` : ''}`;
+  $('#vf').onsubmit = e => { e.preventDefault(); validar($('#vcode').value); };
+  const sc = $('#scan'); if (sc) sc.onclick = scan;
+  v.querySelectorAll('[data-j]').forEach(el => el.onchange = () => {
+    const k = el.dataset.j, val = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value;
+    clearTimeout(saveT); saveT = setTimeout(async () => { try { await run(() => api.juegoAjustesGuardar({ [k]: val })); toast('Guardado', { ms: 900 }); } catch { club(v); } }, 300);
+  });
+}
+async function validar(code) {
+  const out = $('#vres'); if (!out || !code.trim()) return;
+  out.innerHTML = '<p class="note">Buscando…</p>';
+  let r; try { r = await run(() => api.clubValidar(code)); } catch { out.innerHTML = ''; return; }
+  if (!r.tipo) { out.innerHTML = '<p class="err">No se encontró ese código o socio.</p>'; return; }
+  const btn = (t, id, label) => `<button class="btn go" type="button" data-c="${t}" data-id="${id}" style="margin-top:8px">${label}</button>`;
+  if (r.tipo === 'premio') out.innerHTML = `<div class="oc" style="--c:${r.valido ? '#43D98B' : '#8a817d'}"><div class="hd"><b>Premio ${esc(r.texto)}</b><span class="tg">${r.canjeado ? 'ya entregado' : r.valido ? 'válido' : 'vencido'}</span></div><div class="it">Ganó ${esc(r.apodo || 'Anónimo')} con ${r.puntaje} m el ${fdate(r.dia)}${r.vence ? ' · vence ' + new Date(r.vence).toLocaleString('es-EC') : ''}</div>${r.valido ? btn('premio', r.id, 'Entregar premio') : ''}</div>`;
+  else out.innerHTML = `<div class="oc" style="--c:#FFB84D"><div class="hd"><b>⭐ ${esc(r.apodo || 'Socio')}</b><small>+${esc(r.telefono)}</small></div><div class="it">Nació el ${new Date(r.nacimiento + 'T12:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+    ${r.regalo_disponible ? `<div class="it" style="color:var(--ok);font-weight:800">🎂 Cumpleaños: ${esc(r.regalo_texto)}</div>${btn('cumple', r.id, 'Entregar regalo de cumpleaños')}` : ''}
+    ${r.premios.map(p => `<div class="it" style="margin-top:8px">🏆 ${esc(p.texto)} · ${esc(cd(p.codigo))} · vence ${fdate(p.vence)}</div>${btn('premio', p.id, 'Entregar este premio')}`).join('')}
+    ${!r.regalo_disponible && !r.premios.length ? '<div class="it">Socio válido. Sin regalos ni premios pendientes: aplica sus descuentos de socio.</div>' : ''}</div>`;
+  out.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { b.disabled = true; try { await run(() => api.clubCanjear(b.dataset.c, +b.dataset.id)); toast('Entregado ✔', { ms: 1800 }); validar(code); } catch { b.disabled = false; } });
+}
+async function scan() {
+  const out = $('#vres'); if (scanStop) { scanStop(); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch { out.innerHTML = '<p class="err">No se pudo abrir la cámara. Escribe el código a mano.</p>'; return; }
+  const vid = document.createElement('video'); vid.setAttribute('playsinline', ''); vid.muted = true; vid.srcObject = stream; vid.style.cssText = 'width:100%;border-radius:14px;margin-top:10px'; out.innerHTML = ''; out.appendChild(vid); await vid.play();
+  const det = new BarcodeDetector({ formats: ['qr_code'] }); let on = true;
+  scanStop = () => { on = false; stream.getTracks().forEach(t => t.stop()); vid.remove(); scanStop = null; };
+  (async function loop() { while (on) { try { const f = await det.detect(vid); if (f.length) { const code = f[0].rawValue; scanStop(); $('#vcode').value = code; validar(code); return; } } catch { /* siguiente cuadro */ } await new Promise(r => setTimeout(r, 250)); } })();
 }

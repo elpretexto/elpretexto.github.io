@@ -29,3 +29,11 @@ select id, 'Nombre', 'dueno' from auth.users where email = 'correo@ejemplo.com';
 
 ## Requisito
 Settings → API → **Exposed schemas**: agregar `pretexto` (sin quitar los demás).
+
+## Club y juegos (migraciones 06–08)
+- Tablas: `juego_ajustes`, `socios`, `partidas`, `premios` (RLS sin políticas, igual que el resto).
+- Públicas: `juego_estado`, `juego_iniciar`, `juego_terminar`, `socio_registrar`, `socio_tarjeta`, `premio_revelar`.
+- Personal: `club_validar`, `club_canjear`, `club_panel` (despachador y dueño); `juego_ajustes_guardar` (solo dueño).
+- El servidor valida que el puntaje sea posible para el tiempo jugado; los intentos se cuentan en el servidor.
+- El día del juego se corta a la hora de cierre configurada (por defecto 04:00); el ganador se define al cerrar el día.
+- Sin Club, el premio se reclama en tienda y caduca a los minutos configurados; con Club se guarda los días configurados.
