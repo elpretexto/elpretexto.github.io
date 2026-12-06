@@ -1,6 +1,7 @@
 import { api } from '../js/api.js';
 import { $, esc, toast } from '../js/ui.js';
 import { createGame } from './game.js';
+import * as A from './art.js';
 import qrcode from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -29,20 +30,37 @@ setInterval(() => { if (!document.hidden && !playing) load(); }, 6000);
 const fmt = iso => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' });
 const mm = s => { const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
 
+const fl = (art, css, cls = 'fl') => `<span class="${cls}" style="${css}">${art}</span>`;
+const SH = { bg: () => { try { document.body.insertAdjacentHTML('afterbegin', '<div class="club-bg" aria-hidden="true"></div>'); document.querySelector('.club-bg').style.backgroundImage = A.barPattern('#BF0F18'); } catch { /* sin fondo */ } } };
+SH.bg();
+
 function render() {
   if (playing) return;
-  if (!est) { main.innerHTML = `<p class="c-load">${offline ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : 'Cargando…'}</p>${offline ? '<button class="c-ghost" id="rt" type="button">Reintentar</button>' : ''}`; const r = $('#rt'); if (r) r.onclick = load; return; }
+  if (!est) { main.innerHTML = `<p class="c-load">${offline ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : 'Cargando…'}</p>${offline ? '<button class="chunk alt" id="rt" type="button">Reintentar</button>' : ''}`; const r = $('#rt'); if (r) r.onclick = load; return; }
   const left = Math.max(0, est.intentos.max - est.intentos.usados), me = lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '';
-  const can = est.activo && est.abierto && left > 0;
+  const open = est.activo && est.abierto;
   main.innerHTML = `
-    <section class="c-card c-hero"><small>Premio de hoy</small><div class="prize">🏆 ${esc(est.premio)}</div>
-      <p>Gana quien llegue más lejos hoy. Se reinicia a las ${esc(est.cierra)}.</p>
-      ${est.ganador_previo ? `<p>Último campeón: <b style="color:var(--tx)">${esc(est.ganador_previo.apodo || 'Anónimo')}</b> con ${est.ganador_previo.puntaje} m</p>` : ''}
-      <button class="c-play" id="play" type="button"${est.activo ? '' : ' disabled'}>${!est.activo ? 'Juego en pausa' : est.abierto ? 'JUGAR' : `Abre a las ${esc(est.abre)}`}</button>
-      <p class="c-note">${est.activo && est.abierto ? `Te quedan ${left} de ${est.intentos.max} intentos hoy${est.socio ? '' : '. Con el Club tienes más.'}` : est.activo ? `Abierto de ${esc(est.abre)} a ${esc(est.cierra)}.` : ''}</p>
-      ${est.activo && (!est.abierto || left === 0) ? '<button class="c-ghost" id="prac" type="button">Jugar en modo práctica</button>' : ''}</section>
+    <section class="hero">
+      ${fl(A.squiggle('#fff', 'width="86"'), 'left:46%;top:-4px;--r:-8deg;--dl:.3s')}${fl(A.bolt('#fff', 'width="38"'), 'right:6%;top:2px;--r:14deg;--dl:1s')}${fl(A.worm('#0A0A0C', 'width="34"'), 'left:2%;top:176px;--r:10deg;--dl:.6s')}
+      ${fl(A.spark('#fff', 'width="22"'), 'left:40%;top:150px;--dl:.2s', 'tw')}${fl(A.spark('#fff', 'width="16"'), 'right:44%;top:60px;--dl:1.1s', 'tw')}${fl(A.spark('#E2CFC8', 'width="14"'), 'left:8%;top:120px;--dl:.7s', 'tw')}
+      <h1 class="hero-t">Club<span>Pretexto</span></h1><p class="hero-s">JUEGA · GANA · BRINDA</p>
+      <div class="hero-photo"><img src="../img/club/bartender.jpg" alt="Barman sirviendo un coctel rojo" width="360" height="360"></div>
+      <div class="hero-mascot mc">${A.shot('width="100%"')}</div>
+      <div class="hero-badge"><small>Juega de</small><b>${esc(est.abre)}</b><small>a ${esc(est.cierra)}</small></div>
+    </section>
+    <section class="stk prize"><div class="rib">PREMIO DE HOY</div>
+      <span class="prize-m mc" style="left:-10px;top:-62px;width:62px;--dl:.5s">${A.mug('width="62"')}</span><span class="prize-m mc" style="right:-6px;top:-66px;width:58px;--dl:1.2s">${A.shaker('width="58"')}</span>
+      <div class="prize-t">${esc(est.premio)}</div>
+      <p>Gana quien llegue más lejos hoy. El marcador se reinicia a las ${esc(est.cierra)}.</p>
+      ${est.ganador_previo ? `<span class="champ">👑 Último campeón: <b>${esc(est.ganador_previo.apodo || 'Anónimo')}</b> · ${est.ganador_previo.puntaje} m</span>` : ''}
+      <button class="chunk${open && left > 0 ? ' play' : ''}" id="play" type="button"${est.activo ? '' : ' disabled'}>${!est.activo ? 'Juego en pausa' : est.abierto ? '¡Jugar!' : `Abre a las ${esc(est.abre)}`}</button>
+      ${est.activo ? `<div class="pips" aria-label="Intentos">${Array.from({ length: est.intentos.max }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</div><p class="pips-l">${open ? `Te quedan ${left} de ${est.intentos.max} intentos hoy${est.socio ? '' : '. ¡Con el Club tienes más!'}` : `Abierto de ${esc(est.abre)} a ${esc(est.cierra)}`}</p>` : ''}
+      ${est.activo && (!open || left === 0) ? '<button class="chunk alt" id="prac" type="button" style="margin-top:12px">Jugar de práctica</button>' : ''}</section>
     ${premioHtml()}
-    <section class="c-card"><h2>Marcador de hoy</h2><ol class="lb">${est.top.length ? est.top.map((t, i) => `<li class="${me && t.apodo === me ? 'me' : ''}"><span class="pos">${i + 1}</span><span>${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="m">${t.puntaje} m</span></li>`).join('') : '<li class="empty">Aún nadie. ¡Sé el primero!</li>'}</ol><p class="c-note">Se actualiza solo. ⭐ = socio del Club.</p></section>
+    <section class="stk board"><div class="rib">MARCADOR DE HOY</div>
+      ${est.top.length ? `<ol class="lb">${est.top.map((t, i) => `<li class="r${i}${me && t.apodo === me ? ' me' : ''}"><span class="pos">${i === 0 ? A.crown() : i + 1}</span><span class="nm">${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="m">${t.puntaje} m</span></li>`).join('')}</ol>`
+      : `<div class="lb-empty">${A.shaker('width="96" class="mc"')}<b style="font:400 22px var(--fd)">¡Sé el primero!</b><span class="c-note">Todavía nadie ha jugado hoy.</span></div>`}
+      <p class="c-note">Se actualiza solo · ⭐ socio del Club</p></section>
     ${card ? cardHtml() : formHtml()}`;
   const p = $('#play'); if (p) p.onclick = () => openGame(true);
   const pr = $('#prac'); if (pr) pr.onclick = () => openGame(false);
@@ -52,10 +70,11 @@ function render() {
 // ---------- Premio ganado ----------
 function premioHtml() {
   const p = est.mi_premio; if (!p) return '';
-  if (p.revelado) return `<section class="c-card c-win"><h2>🎉 ¡Ganaste el premio del ${fmt(p.dia)}!</h2><b>${esc(p.texto)}</b><div class="code">${esc(p.codigo.slice(0, 4))}-${esc(p.codigo.slice(4))}</div>
+  const head = `<div class="rib">🎉 ¡GANASTE!</div><span class="prize-m mc" style="right:-4px;top:-64px;width:60px">${A.bottle('width="60"')}</span>`;
+  if (p.revelado) return `<section class="stk win">${head}<div class="big">${esc(p.texto)}</div><div class="code">${esc(p.codigo.slice(0, 4))}-${esc(p.codigo.slice(4))}</div>
     <div class="cd" id="cd">${p.club ? 'Guardado en tu tarjeta hasta el ' + fmt(p.vence) : ''}</div><p class="c-note" style="text-align:center">Muéstralo en la tienda${p.club ? '' : '. Vence en pocos minutos'}.</p></section>`;
-  return `<section class="c-card c-win"><h2>🎉 ¡Ganaste el premio del ${fmt(p.dia)}!</h2><b>${esc(p.texto)}</b>
-    <p class="c-note">Para reclamarlo debes estar en la tienda: al tocar el botón tienes ${mins()} minutos para mostrarlo. Si te registras en el Club, tu premio se guarda ${est.guardado_dias} días.</p><button class="c-play" id="rev" type="button" style="animation:none">Reclamar ahora (estoy en la tienda)</button></section>`;
+  return `<section class="stk win">${head}<div class="big">${esc(p.texto)}</div>
+    <p class="c-note" style="text-align:center">Ganaste el ${fmt(p.dia)}. Para reclamarlo debes estar en la tienda: al tocar el botón tienes ${mins()} minutos para mostrarlo. Si te registras en el Club, tu premio se guarda ${est.guardado_dias} días.</p><button class="chunk" id="rev" type="button">Reclamar (estoy en la tienda)</button></section>`;
 }
 const mins = () => est.caduca_min;
 function bindPremio() {
@@ -65,14 +84,17 @@ function bindPremio() {
 }
 
 // ---------- Registro y tarjeta ----------
+const perk = (ico, txt, cls = '') => `<li class="${cls}"><span class="ic">${ico}</span><span>${txt}</span></li>`;
 function formHtml() {
   const max = new Date(); max.setFullYear(max.getFullYear() - 18);
-  return `<section class="c-card"><h2>⭐ Únete al Club</h2><ul class="perks"><li>🎟️ Tu tarjeta con QR para descuentos y beneficios en el local</li><li>🎂 En tu cumpleaños: ${esc(est.regalo_cumple)}</li><li>🏆 Más intentos al día y premios guardados ${est.guardado_dias} días</li></ul>
-    <form class="form" id="rf" style="margin-top:12px" novalidate><label>Celular<input class="in" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></label>
+  return `<section class="stk join"><div class="rib">ÚNETE AL CLUB</div>
+    <img class="stk-ph" src="../img/club/brindis.jpg" alt="Amigos brindando" width="240" height="240" loading="lazy">
+    <ul class="perks">${perk(A.icoTicket(), 'Tu <b>tarjeta con QR</b> para descuentos y beneficios en el local')}${perk(A.icoCake(), `En tu cumpleaños: <b>${esc(est.regalo_cumple)}</b>`)}${perk(A.icoCup(), `<b>Más intentos</b> al día y premios guardados ${est.guardado_dias} días`)}</ul>
+    <form class="form" id="rf" novalidate><label>Celular<input class="in" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></label>
       <label>Fecha de nacimiento<input class="in" name="nac" type="date" max="${max.toISOString().slice(0, 10)}" required></label>
       <label>Apodo para el marcador (opcional)<input class="in" name="ap" maxlength="14" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || '')}"></label>
       <label class="chk"><input type="checkbox" name="ok" required><span>Acepto que El Pretexto guarde mi celular y fecha de nacimiento para el Club, mi tarjeta y promociones. Soy mayor de 18 años.</span></label>
-      <p class="err" id="rerr" role="alert"></p><button class="btn" type="submit">Quiero mi tarjeta</button></form></section>`;
+      <p class="err" id="rerr" role="alert"></p><button class="chunk" type="submit" style="margin-top:0">Quiero mi tarjeta</button></form></section>`;
 }
 function bindForm() {
   const f = $('#rf'); if (!f) return;
@@ -88,36 +110,49 @@ function bindForm() {
     } catch (x) { er.textContent = x.biz ? x.message : 'Sin conexión. Intenta de nuevo.'; b.disabled = false; b.textContent = 'Quiero mi tarjeta'; }
   };
 }
-function drawCard(cv) {
-  const q = qrcode(0, 'M'); q.addData('PZ-' + token); q.make(); const n = q.getModuleCount(), S = 8, pad = 4, qs = (n + pad * 2) * S, W = 600, H = 820, c = cv.getContext('2d');
-  cv.width = W; cv.height = H;
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a0d12'); g.addColorStop(1, '#0A0A0C'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = '#FF5257'; c.lineWidth = 4; c.strokeRect(14, 14, W - 28, H - 28);
-  c.fillStyle = '#F6F1EE'; c.textAlign = 'center'; c.font = '900 40px system-ui,sans-serif'; c.fillText('CLUB EL PRETEXTO', W / 2, 150);
-  c.fillStyle = '#B9B1AD'; c.font = '600 24px system-ui,sans-serif'; c.fillText('Cualquiera es bueno…', W / 2, 188);
-  const x0 = (W - qs) / 2, y0 = 230; c.fillStyle = '#fff'; c.fillRect(x0, y0, qs, qs); c.fillStyle = '#000';
-  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(x0 + (k + pad) * S, y0 + (r + pad) * S, S, S);
-  c.fillStyle = '#F6F1EE'; c.font = '800 34px system-ui,sans-serif'; c.fillText(card.apodo || 'Socio', W / 2, y0 + qs + 56);
-  c.fillStyle = '#B9B1AD'; c.font = '600 26px system-ui,sans-serif'; c.fillText('+' + card.telefono, W / 2, y0 + qs + 94);
-  c.fillStyle = '#FFD36B'; c.font = '700 22px system-ui,sans-serif'; c.fillText('Muestra este QR en el local', W / 2, H - 56);
-  const im = new Image(); im.onload = () => { c.save(); c.beginPath(); c.arc(W / 2, 70, 38, 0, 7); c.clip(); c.drawImage(im, W / 2 - 38, 32, 76, 76); c.restore(); }; im.src = '../icons/logo-160.png';
+const dataUrl = async url => { const b = await (await fetch(url)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); };
+let assets = null;
+const CW = 600, CH = 920, FONT = "Impact,'Arial Black','Arial Rounded MT Bold',sans-serif";
+async function drawCard(cv) {
+  if (!assets) assets = { logo: await dataUrl('../icons/logo-160.png'), photo: await dataUrl('../img/club/coctel.jpg') };
+  const q = qrcode(0, 'M'); q.addData('PZ-' + token); q.make(); const n = q.getModuleCount(), S = 8, pad = 4, qs = (n + pad * 2) * S, x0 = (CW - qs) / 2, y0 = 250;
+  let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += `M${x0 + (k + pad) * S} ${y0 + (r + pad) * S}h${S}v${S}h-${S}z`;
+  const ink = A.INK, nm = esc((card.apodo || 'Socio').toUpperCase());
+  const T = (t, y, sz, fill, sw = 10) => `<text x="${CW / 2}" y="${y}" text-anchor="middle" font-family="${FONT}" font-size="${sz}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="2">${t}</text>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}">
+    <rect width="${CW}" height="${CH}" fill="${ink}"/><rect x="10" y="10" width="${CW - 20}" height="${CH - 20}" rx="44" fill="#D4141C"/>
+    <path d="M10 640Q150 590 300 640T590 620V${CH - 54}Q590 ${CH - 10} 546 ${CH - 10}H54Q10 ${CH - 10} 10 ${CH - 54}Z" fill="#A50D14" opacity=".55"/>
+    ${A.squiggle('#fff', 'x="420" y="26" width="120" height="42"')}${A.bolt('#fff', 'x="40" y="40" width="48" height="58"')}${A.spark('#fff', 'x="96" y="200" width="30" height="30"')}${A.spark('#E2CFC8', 'x="500" y="216" width="22" height="22"')}${A.worm('#0A0A0C', 'x="540" y="300" width="36" height="64"')}
+    ${T('CLUB', 112, 92, '#fff', 14)}${T('PRETEXTO', 184, 70, '#fff', 12)}
+    <rect x="${x0 + 8}" y="${y0 + 10}" width="${qs}" height="${qs}" rx="28" fill="${ink}"/><rect x="${x0}" y="${y0}" width="${qs}" height="${qs}" rx="28" fill="#fff" stroke="${ink}" stroke-width="7"/><path d="${d}" fill="${ink}"/>
+    ${T(nm.length > 12 ? nm.slice(0, 12) : nm, y0 + qs + 78, 56, '#fff', 12)}
+    <text x="${CW / 2}" y="${y0 + qs + 124}" text-anchor="middle" font-family="${FONT}" font-size="30" fill="#fff" stroke="${ink}" stroke-width="7" paint-order="stroke" letter-spacing="3">+${esc(card.telefono)}</text>
+    ${A.mug('x="16" y="684" width="160" height="176"')}
+    <circle cx="470" cy="752" r="104" fill="${ink}"/><clipPath id="ph"><circle cx="470" cy="752" r="92"/></clipPath><image href="${assets.photo}" xlink:href="${assets.photo}" x="378" y="660" width="184" height="184" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/><circle cx="470" cy="752" r="94" fill="none" stroke="#fff" stroke-width="8"/>
+    ${T('MUESTRA ESTE QR EN EL LOCAL', CH - 30, 24, '#fff', 8)}</svg>`;
+  const full = svg.replace('</svg>', `<circle cx="508" cy="76" r="50" fill="#fff" stroke="${ink}" stroke-width="7"/><clipPath id="lg"><circle cx="508" cy="76" r="44"/></clipPath><image href="${assets.logo}" xlink:href="${assets.logo}" x="464" y="32" width="88" height="88" clip-path="url(#lg)"/></svg>`);
+  const img = new Image(); img.onload = () => { cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(img, 0, 0, CW, CH); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
 }
 function cardHtml() {
-  return `<section class="c-card tcard"><h2 style="margin:0;align-self:start">⭐ Tu tarjeta del Club</h2><canvas id="cv" width="600" height="820" aria-label="Tu tarjeta con código QR"></canvas>
-    <div class="two"><button class="c-ghost" id="dl" type="button">Guardar imagen</button><button class="c-ghost" id="wa" type="button">Enviármelo por WhatsApp</button></div>
-    <ul class="perks" style="width:100%">${card.regalo_disponible ? `<li class="gift">🎂 ¡Tienes tu regalo de cumpleaños! ${esc(card.regalo_texto)}. Muestra el QR en la tienda.</li>` : `<li>🎂 En tu cumpleaños: ${esc(card.regalo_texto)} (válido 3 días antes y después).</li>`}
-      ${card.premios.map(p => `<li class="gift">🏆 ${esc(p.texto)} · código ${esc(p.codigo.slice(0, 4))}-${esc(p.codigo.slice(4))} · vence ${fmt(p.vence)}</li>`).join('')}
-      <li>🎟️ Pide en la tienda tus descuentos de socio mostrando el QR.</li></ul>
-    <button class="c-ghost" id="out" type="button" style="border-color:transparent;color:var(--tx2);font-weight:600">Salir de este celular</button></section>`;
+  return `<section class="stk mem"><div class="rib">TU TARJETA</div><canvas id="cv" width="${CW}" height="${CH}" aria-label="Tu tarjeta del Club con código QR"></canvas>
+    <div class="two"><button class="chunk alt" id="dl" type="button" style="margin-top:0">Guardar</button><button class="chunk alt" id="wa" type="button" style="margin-top:0">WhatsApp</button></div>
+    <ul class="perks">${card.regalo_disponible ? perk(A.icoCake(), `¡Tienes tu regalo de cumpleaños! <b>${esc(card.regalo_texto)}</b>. Muestra el QR en la tienda.`, 'gift') : perk(A.icoCake(), `En tu cumpleaños: <b>${esc(card.regalo_texto)}</b> (válido 3 días antes y después).`)}
+      ${card.premios.map(p => perk(A.icoCup(), `<b>${esc(p.texto)}</b> · código ${esc(p.codigo.slice(0, 4))}-${esc(p.codigo.slice(4))} · vence ${fmt(p.vence)}`, 'gift')).join('')}
+      ${perk(A.icoTicket(), 'Pide en la tienda tus <b>descuentos de socio</b> mostrando el QR.')}</ul>
+    <button class="linkbtn" id="out" type="button">Salir de este celular</button></section>`;
 }
 function bindCard() {
-  const cv = $('#cv'); if (!cv) return; drawCard(cv);
+  const cv = $('#cv'); if (!cv) return; drawCard(cv).catch(() => {});
   $('#dl').onclick = () => cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tarjeta-club-el-pretexto.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
   $('#wa').onclick = () => { const link = `${SITE}club/#t=${token}`; window.open(`https://wa.me/${card.telefono}?text=${encodeURIComponent('🍾 Tu tarjeta del Club El Pretexto. Guárdala y muéstrala en el local:\n' + link)}`, '_blank', 'noopener'); };
   $('#out').onclick = () => { if (confirm('¿Salir? Podrás recuperar tu tarjeta con tu celular y fecha de nacimiento.')) { token = null; card = null; lsDel('pz_club'); load(); } };
 }
 
 // ---------- Juego ----------
+function confetti(el) {
+  const cols = ['#D4141C', '#FF2D37', '#0A0A0C', '#E2CFC8', '#fff'];
+  for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'cf'; c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};--dx:${(Math.random() - .5) * 120}px;--rt:${Math.random() * 720}deg;animation-delay:${Math.random() * .5}s;border:1.5px solid #0A0A0C`; el.appendChild(c); }
+}
 function openGame(real) {
   playing = true; clearInterval(tick);
   const root = $('#gm-root');
@@ -136,7 +171,7 @@ function openGame(real) {
     const ov = $('#ov'); $('#gl').textContent = isReal ? `Intentos restantes: ${left()}` : 'Modo práctica';
     const reason = !est.activo ? 'El juego está en pausa.' : !est.abierto ? `El juego está cerrado. Abre a las ${est.abre}.` : left() <= 0 ? 'Ya usaste tus intentos de hoy.' : '';
     if (isReal && reason) { isReal = false; }
-    ov.innerHTML = `<h3>Corre, Pretexto</h3><p>${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
+    ov.innerHTML = `<span class="gm-m mc" style="left:-6px;bottom:-4px;width:84px">${A.bottle('width="84"')}</span><span class="gm-m mc" style="right:-4px;bottom:-4px;width:84px;--dl:.8s">${A.mug('width="84"')}</span><h3>Corre, Pretexto</h3><p>${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
       ${isReal ? `<input id="ap" maxlength="14" placeholder="Tu apodo" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '')}" aria-label="Tu apodo">` : ''}
       <div class="gbtn"><button class="go" id="st" type="button">${isReal ? 'Empezar' : 'Practicar'}</button></div><p id="er" style="color:var(--red-hi)"></p>`;
     ov.hidden = false; game.idle();
@@ -152,14 +187,15 @@ function openGame(real) {
   }
   async function onEnd(score) {
     const ov = $('#ov'); ov.hidden = false;
-    if (!isReal || pid == null) { ov.innerHTML = `<h3>¡Choque!</h3><div class="big">${score} m</div><p>Práctica: no cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
+    if (!isReal || pid == null) { ov.innerHTML = `<span class="gm-m mc" style="right:-4px;bottom:-4px;width:84px">${A.shot('width="84"')}</span><h3>¡Choque!</h3><div class="big">${score} m</div><p>Práctica: no cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
     ov.innerHTML = `<h3>¡Choque!</h3><div class="big">${score} m</div><p>Guardando tu puntaje…</p>`;
     let res = null; try { res = await api.juegoTerminar(pid, dev, score); } catch { /* sin conexión */ }
     pid = null; if (res && res.ok) bestNow = Math.max(bestNow, res.mejor || score);
     const again = left() > 0 && est.abierto;
-    ov.innerHTML = `<h3>${res && res.ok ? (res.puesto === 1 ? '🏆 ¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</h3><div class="big">${score} m</div>
+    ov.innerHTML = `<span class="gm-m mc" style="left:-4px;bottom:-4px;width:84px">${res && res.ok && res.puesto === 1 ? A.mug('width="84"') : A.shaker('width="84"')}</span><h3>${res && res.ok ? (res.puesto === 1 ? '¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</h3><div class="big">${score} m</div>
       <p>${res && res.ok ? `Tu mejor de hoy: ${res.mejor} m` : 'Revisa tu conexión.'} · ${left()} intentos más</p>
       <div class="gbtn">${again ? '<button class="go" id="again" type="button">Otra vez</button>' : '<button class="go" id="prac2" type="button">Practicar</button>'}<button id="cl" type="button">Marcador</button></div>`;
+    if (res && res.ok && res.puesto === 1) confetti(ov);
     const a = $('#again') || $('#prac2'); a.onclick = () => { isReal = !!$('#again'); start(); }; $('#cl').onclick = close;
   }
   start();

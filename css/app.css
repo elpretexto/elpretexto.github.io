@@ -179,8 +179,8 @@ details.cig[open] summary::after{content:"−"}
 @media (max-height:600px){.foot span{display:none}.cta-row{height:80px}.cta{width:76px;height:76px}}
 
 /* Club y Juegos */
-.club-btn{position:absolute;left:calc(50% + 62px);top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:#241500;background:radial-gradient(circle at 32% 25%,#ffe9a8,#FFB84D 70%);box-shadow:0 8px 20px -8px rgba(255,184,77,.9),inset 0 1px 0 rgba(255,255,255,.6);animation:clubpulse 2.6s ease-in-out infinite}
+.club-btn{position:absolute;left:calc(50% + 62px);top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:#D4141C;background:radial-gradient(circle at 32% 25%,#fff,#E2CFC8 80%);border:3px solid #0A0A0C;box-shadow:0 5px 0 #D4141C,0 10px 18px -8px rgba(0,0,0,.8);animation:clubpulse 2.6s ease-in-out infinite}
 .club-btn span{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .club-btn:active{transform:translateY(-50%) scale(.93)}
-@keyframes clubpulse{0%,100%{box-shadow:0 8px 20px -8px rgba(255,184,77,.9),0 0 0 0 rgba(255,184,77,.5)}50%{box-shadow:0 8px 20px -8px rgba(255,184,77,.9),0 0 0 10px rgba(255,184,77,0)}}
+@keyframes clubpulse{0%,100%{box-shadow:0 5px 0 #D4141C,0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 5px 0 #D4141C,0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.club-btn{animation:none}}
