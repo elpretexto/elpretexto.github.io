@@ -148,6 +148,14 @@ svg{display:block;max-width:100%}
 .prize-m,.gm-ov .gm-m{filter:drop-shadow(0 4px 0 rgba(10,10,12,.25))}
 .gm-ov .gm-m{width:96px}
 
-.hero-mascot{width:50%;left:-10px}
+.hero-mascot{width:44%;left:-6px}
 .gm-ov .gm-m{position:static!important;width:112px!important;margin:0 auto -4px;filter:drop-shadow(0 4px 0 rgba(10,10,12,.2))}
 .gm-ov{gap:8px}
+
+.hero-photo{width:46%;right:0;bottom:-4px;aspect-ratio:auto;filter:drop-shadow(0 6px 0 rgba(10,10,12,.35))}
+.hero-photo>*{border:0;box-shadow:none;border-radius:0;background:none}
+.hero-photo img{width:100%;height:auto;display:block}
+.hero-badge{right:auto;left:50%;transform:translateX(-50%);top:150px}
+.stk-duo{display:flex;justify-content:center;gap:10px;margin:4px 0 12px}.stk-duo img{width:34%;max-width:130px;height:auto;filter:drop-shadow(0 4px 0 rgba(10,10,12,.25))}
+.hero-badge{top:232px;width:80px;height:80px}.hero-badge b{font-size:23px}
+.hero-badge{left:41%;top:236px;width:74px;height:74px}.hero-badge b{font-size:21px}.hero-badge small{font-size:9px}

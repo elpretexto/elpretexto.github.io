@@ -44,7 +44,7 @@ function render() {
       ${fl(A.squiggle('#fff', 'width="86"'), 'left:46%;top:-4px;--r:-8deg;--dl:.3s')}${fl(A.bolt('#fff', 'width="38"'), 'right:6%;top:2px;--r:14deg;--dl:1s')}${fl(A.worm('#0A0A0C', 'width="34"'), 'left:2%;top:176px;--r:10deg;--dl:.6s')}
       ${fl(A.spark('#fff', 'width="22"'), 'left:40%;top:150px;--dl:.2s', 'tw')}${fl(A.spark('#fff', 'width="16"'), 'right:44%;top:60px;--dl:1.1s', 'tw')}${fl(A.spark('#E2CFC8', 'width="14"'), 'left:8%;top:120px;--dl:.7s', 'tw')}
       <h1 class="hero-t">Club<span>Pretexto</span></h1><p class="hero-s">JUEGA · GANA · BRINDA</p>
-      <div class="hero-photo"><img src="../img/club/bartender.jpg" alt="Barman sirviendo un coctel rojo" width="360" height="360"></div>
+      <div class="hero-photo mc"><img src="../img/club/mascota-jarra.webp" alt="" width="300" height="386"></div>
       <div class="hero-mascot mc"><img src="../img/club/mascota-vaso.webp" alt="" width="300" height="386"></div>
       <div class="hero-badge"><small>Juega de</small><b>${esc(est.abre)}</b><small>a ${esc(est.cierra)}</small></div>
     </section>
@@ -88,7 +88,7 @@ const perk = (ico, txt, cls = '') => `<li class="${cls}"><span class="ic">${ico}
 function formHtml() {
   const max = new Date(); max.setFullYear(max.getFullYear() - 18);
   return `<section class="stk join"><div class="rib">ÚNETE AL CLUB</div>
-    <img class="stk-ph" src="../img/club/brindis.jpg" alt="Amigos brindando" width="240" height="240" loading="lazy">
+    <div class="stk-duo"><img src="../img/club/mascota-jarra.webp" alt="" width="120" height="154"><img src="../img/club/mascota-botella.webp" alt="" width="120" height="154"></div>
     <ul class="perks">${perk(A.icoTicket(), 'Tu <b>tarjeta con QR</b> para descuentos y beneficios en el local')}${perk(A.icoCake(), `En tu cumpleaños: <b>${esc(est.regalo_cumple)}</b>`)}${perk(A.icoCup(), `<b>Más intentos</b> al día y premios guardados ${est.guardado_dias} días`)}</ul>
     <form class="form" id="rf" novalidate><label>Celular<input class="in" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></label>
       <label>Fecha de nacimiento<input class="in" name="nac" type="date" max="${max.toISOString().slice(0, 10)}" required></label>
@@ -114,7 +114,7 @@ const dataUrl = async url => { const b = await (await fetch(url)).blob(); return
 let assets = null;
 const CW = 600, CH = 920, FONT = "Impact,'Arial Black','Arial Rounded MT Bold',sans-serif";
 async function drawCard(cv) {
-  if (!assets) assets = { logo: await dataUrl('../icons/logo-160.png'), photo: await dataUrl('../img/club/coctel.jpg'), mascot: await dataUrl('../img/club/mascota-jarra.webp') };
+  if (!assets) assets = { logo: await dataUrl('../icons/logo-160.png'), photo: await dataUrl('../img/club/mascota-coctelera.webp'), mascot: await dataUrl('../img/club/mascota-jarra.webp') };
   const q = qrcode(0, 'M'); q.addData('PZ-' + token); q.make(); const n = q.getModuleCount(), S = 8, pad = 4, qs = (n + pad * 2) * S, x0 = (CW - qs) / 2, y0 = 250;
   let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += `M${x0 + (k + pad) * S} ${y0 + (r + pad) * S}h${S}v${S}h-${S}z`;
   const ink = A.INK, nm = esc((card.apodo || 'Socio').toUpperCase());
@@ -128,7 +128,7 @@ async function drawCard(cv) {
     ${T(nm.length > 12 ? nm.slice(0, 12) : nm, y0 + qs + 78, 56, '#fff', 12)}
     <text x="${CW / 2}" y="${y0 + qs + 124}" text-anchor="middle" font-family="${FONT}" font-size="30" fill="#fff" stroke="${ink}" stroke-width="7" paint-order="stroke" letter-spacing="3">+${esc(card.telefono)}</text>
     <image href="${assets.mascot}" xlink:href="${assets.mascot}" x="8" y="650" width="190" height="234" preserveAspectRatio="xMidYMid meet"/>
-    <circle cx="470" cy="752" r="104" fill="${ink}"/><clipPath id="ph"><circle cx="470" cy="752" r="92"/></clipPath><image href="${assets.photo}" xlink:href="${assets.photo}" x="378" y="660" width="184" height="184" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/><circle cx="470" cy="752" r="94" fill="none" stroke="#fff" stroke-width="8"/>
+    <image href="${assets.photo}" xlink:href="${assets.photo}" x="380" y="650" width="190" height="234" preserveAspectRatio="xMidYMid meet"/>
     ${T('MUESTRA ESTE QR EN EL LOCAL', CH - 30, 24, '#fff', 8)}</svg>`;
   const full = svg.replace('</svg>', `<circle cx="508" cy="76" r="50" fill="#fff" stroke="${ink}" stroke-width="7"/><clipPath id="lg"><circle cx="508" cy="76" r="44"/></clipPath><image href="${assets.logo}" xlink:href="${assets.logo}" x="464" y="32" width="88" height="88" clip-path="url(#lg)"/></svg>`);
   const img = new Image(); img.onload = () => { cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(img, 0, 0, CW, CH); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
