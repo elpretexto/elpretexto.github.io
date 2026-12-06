@@ -1,11 +1,14 @@
+@font-face{font-family:'Bagel Fat One';src:url(../fonts/bagel.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-800.woff2) format('woff2');font-weight:800 900;font-display:swap}
 /* Club y Juegos — estilo "sticker": colores vivos, contorno grueso, tipografía gorda y mascotas. */
 html,body.club{overflow-x:hidden}
 body.club{--p:#D4141C;--p2:#A50D14;--p3:#FF2D37;--ink:#0A0A0C;--y:#E2CFC8;--pk:#FF2D37;--g:#fff;--cy:#E2CFC8;--o:#fff;
-  --fd:'Lilita One','Arial Rounded MT Bold','Arial Black',system-ui,sans-serif;
-  height:auto;min-height:100%;overscroll-behavior:auto;background-color:var(--p);color:#fff;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800}
-.club-bg{position:fixed;inset:0;z-index:-1;background-color:var(--p);background-repeat:repeat;background-size:230px auto;background-position:center bottom;opacity:1}
-.club-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 40% at 50% 0,rgba(255,255,255,.16),transparent 70%),linear-gradient(180deg,transparent 50%,rgba(10,10,12,.55))}
-.c-top{position:sticky;top:0;z-index:5;max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 8px;background:linear-gradient(180deg,var(--p) 60%,transparent)}
+  --bg:#0C0C0F;--fd:'Bagel Fat One','Arial Rounded MT Bold','Arial Black',system-ui,sans-serif;
+  height:auto;min-height:100%;overscroll-behavior:auto;background-color:var(--bg);color:#fff;font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800}
+.club-bg{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:230px auto;background-position:center bottom;opacity:1}
+.club-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 36% at 50% 4%,rgba(212,20,28,.42),transparent 72%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.5))}
+.c-top{position:sticky;top:0;z-index:5;max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 8px;background:linear-gradient(180deg,var(--bg) 60%,transparent)}
 .c-top .back{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;text-decoration:none}
 .c-top .back:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .c-top img{border-radius:50%;border:3px solid #fff}.c-top b{font:400 22px var(--fd);letter-spacing:.02em}
@@ -27,7 +30,7 @@ svg{display:block;max-width:100%}
 
 /* Héroe */
 .hero{position:relative;height:350px;margin-top:-4px}
-.hero-t{position:relative;z-index:2;margin:0;font:400 clamp(50px,16vw,74px)/.88 var(--fd);letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 5px 0 var(--ink),0 0 0 var(--ink);-webkit-text-stroke:0}
+.hero-t{position:relative;z-index:2;margin:0;font:400 clamp(50px,16vw,74px)/.88 var(--fd);letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 5px 0 var(--p),0 0 0 var(--ink);-webkit-text-stroke:0}
 .hero-t span{display:block;color:var(--ink);text-shadow:0 5px 0 rgba(255,255,255,.9)}
 .hero-s{position:relative;z-index:2;margin:12px 0 0;font:400 17px var(--fd);letter-spacing:.14em;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .hero-photo{position:absolute;right:-6px;bottom:0;width:62%;aspect-ratio:1;z-index:1}
@@ -90,7 +93,7 @@ svg{display:block;max-width:100%}
 .perks .gift{color:var(--p);font-weight:900}
 .form{display:grid;gap:12px}
 .form label{display:grid;gap:5px;font-size:13px;font-weight:900;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
-.club .in{height:54px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:800 17px 'Nunito',system-ui;padding:0 14px;box-shadow:inset 0 3px 0 rgba(26,11,94,.08)}
+.club .in{height:54px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:800 17px 'Outfit',system-ui;padding:0 14px;box-shadow:inset 0 3px 0 rgba(26,11,94,.08)}
 .club .in::placeholder{color:#9b908a}.club .in:focus{outline:none;box-shadow:0 0 0 4px rgba(212,20,28,.45)}
 .form .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;text-transform:none;letter-spacing:0;font-size:13px;line-height:1.3}
 .form .chk input{width:24px;height:24px;flex:none;accent-color:var(--p)}
@@ -104,27 +107,27 @@ svg{display:block;max-width:100%}
 .linkbtn{margin-top:14px;color:#fff;opacity:.75;font-weight:800;text-decoration:underline;font-size:14px}
 
 /* Juego a pantalla completa */
-.gm{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0A0A0C,#7a0b11);display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:calc(8px + var(--safe-t)) 12px calc(12px + var(--safe-b));touch-action:manipulation;user-select:none;-webkit-user-select:none;color:#fff;font-family:'Nunito',system-ui,sans-serif}
+.gm{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0C0C0F,#1c0609);display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:calc(8px + var(--safe-t)) 12px calc(12px + var(--safe-b));touch-action:manipulation;user-select:none;-webkit-user-select:none;color:#fff;font-family:'Outfit',system-ui,sans-serif}
 .gm-top{display:flex;align-items:center;gap:10px;height:48px}.gm-top b{flex:1;text-align:center;font:400 19px var(--fd);letter-spacing:.05em}
 .gm-x{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink);font:900 18px system-ui}
 .gm-stage{position:relative;width:100%;margin-top:6px}
-.gm-stage canvas{width:100%;height:auto;aspect-ratio:600/260;display:block;border-radius:20px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);touch-action:none;background:#14090B}
-.gm-ov{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-b));top:calc(70px + var(--safe-t) + (min(100vw,480px) - 24px) * .4333 + 14px);border-radius:26px;background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink);display:grid;place-content:center;gap:10px;text-align:center;padding:14px;overflow:hidden}
+.gm-stage canvas{width:100%;height:auto;aspect-ratio:520/480;display:block;border-radius:20px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);touch-action:none;background:#14090B}
+.gm-ov{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-b));top:calc(70px + var(--safe-t) + (min(100vw,480px) - 24px) * .9231 + 14px);border-radius:26px;background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink);display:grid;place-content:center;gap:10px;text-align:center;padding:14px;overflow:hidden}
 .gm-ov[hidden]{display:none}
 .gm-ov h3{margin:0;font:400 28px/1 var(--fd);text-transform:uppercase;color:var(--p)}.gm-ov p{margin:0;font-size:14px;font-weight:800}
 .gm-ov .big{font:400 64px/1 var(--fd);font-variant-numeric:tabular-nums;color:var(--p);text-shadow:0 4px 0 var(--ink)}
-.gm-ov input{height:52px;border-radius:16px;border:3px solid var(--ink);background:#F6F1EE;color:var(--ink);text-align:center;font:900 19px 'Nunito',system-ui;padding:0 12px}
+.gm-ov input{height:52px;border-radius:16px;border:3px solid var(--ink);background:#F6F1EE;color:var(--ink);text-align:center;font:900 19px 'Outfit',system-ui;padding:0 12px}
 .gm-ov input:focus{outline:none;box-shadow:0 0 0 4px rgba(212,20,28,.5)}
 .gm-ov .gbtn{display:flex;gap:10px;justify-content:center}
 .gm-ov .gbtn button{height:50px;padding:0 22px;border-radius:999px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:400 20px var(--fd);box-shadow:0 5px 0 var(--ink);text-transform:uppercase}
 .gm-ov .gbtn .go{background:var(--p);color:#fff;text-shadow:0 2px 0 var(--ink)}
 .gm-ov .gbtn button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .gm-ov .gm-m{position:absolute;pointer-events:none;width:64px}
-.gm-pad{flex:1;display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:14px;min-height:120px}
-.gm-pad button{border-radius:28px;font:400 24px var(--fd);letter-spacing:.06em;border:4px solid var(--ink);background:var(--cy);color:var(--ink);box-shadow:0 8px 0 var(--ink);text-transform:uppercase}
+.gm-pad{flex:none;display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto;height:74px}
+.gm-pad button{border-radius:22px;font:400 19px var(--fd);letter-spacing:.05em;border:3px solid var(--ink);background:var(--cy);color:var(--ink);box-shadow:0 5px 0 var(--ink);text-transform:uppercase}
 .gm-pad button.jump{background:var(--p);color:#fff;text-shadow:0 3px 0 var(--ink)}
-.gm-pad button:active{transform:translateY(7px);box-shadow:0 1px 0 var(--ink)}
-.gm-hint{text-align:center;font-size:12px;margin-top:12px;opacity:.85}
+.gm-pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.gm-hint{text-align:center;font-size:11px;margin-top:10px;opacity:.7}
 .cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cf 1.9s ease-in forwards;z-index:3}
 @keyframes cf{to{transform:translate3d(var(--dx),420px,0) rotate(var(--rt));opacity:.9}}
 @media (prefers-reduced-motion:reduce){.mc,.eye,.fl,.tw,.hero-badge,.chunk.play,.cf{animation:none}}
@@ -159,3 +162,16 @@ svg{display:block;max-width:100%}
 .stk-duo{display:flex;justify-content:center;gap:10px;margin:4px 0 12px}.stk-duo img{width:34%;max-width:130px;height:auto;filter:drop-shadow(0 4px 0 rgba(10,10,12,.25))}
 .hero-badge{top:232px;width:80px;height:80px}.hero-badge b{font-size:23px}
 .hero-badge{left:41%;top:236px;width:74px;height:74px}.hero-badge b{font-size:21px}.hero-badge small{font-size:9px}
+
+/* Paleta carbón: las ilustraciones resaltan sobre oscuro */
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:-6px;height:250px;background:radial-gradient(closest-side,rgba(212,20,28,.6),transparent);z-index:0}
+.hero-mascot,.hero-photo{filter:drop-shadow(0 0 14px rgba(255,255,255,.18)) drop-shadow(0 6px 0 rgba(212,20,28,.55))}
+.stk{box-shadow:0 8px 0 var(--p)}.stk.mem{box-shadow:0 8px 0 #000}
+.stk.mem canvas{box-shadow:0 8px 0 #000}
+.rib{background:var(--p);border-color:var(--ink);color:#fff}
+.hero-s{text-shadow:0 2px 0 var(--p)}
+.c-top .back{box-shadow:0 4px 0 var(--p)}
+.lb li{box-shadow:0 3px 0 rgba(10,10,12,.35)}
+.gm-x{box-shadow:0 4px 0 var(--p)}
+.hero-t{font-size:clamp(46px,14.5vw,66px)}
+.hero-t span{color:var(--p3);text-shadow:0 5px 0 #fff;-webkit-text-stroke:0}

@@ -31,7 +31,7 @@ const fmt = iso => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', m
 const mm = s => { const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
 
 const fl = (art, css, cls = 'fl') => `<span class="${cls}" style="${css}">${art}</span>`;
-const SH = { bg: () => { try { document.body.insertAdjacentHTML('afterbegin', '<div class="club-bg" aria-hidden="true"></div>'); document.querySelector('.club-bg').style.backgroundImage = A.barPattern('#BF0F18'); } catch { /* sin fondo */ } } };
+const SH = { bg: () => { try { document.body.insertAdjacentHTML('afterbegin', '<div class="club-bg" aria-hidden="true"></div>'); document.querySelector('.club-bg').style.backgroundImage = A.barPattern('#17171D'); } catch { /* sin fondo */ } } };
 SH.bg();
 
 function render() {
@@ -159,7 +159,7 @@ function openGame(real) {
   root.innerHTML = `<div class="gm" role="dialog" aria-modal="true" aria-label="Corre, Pretexto"><div class="gm-top"><button class="gm-x" id="gx" type="button" aria-label="Cerrar">✕</button><b id="gl"></b><span style="width:44px"></span></div>
     <div class="gm-stage"><canvas id="gc"></canvas></div>
     <div class="gm-pad"><button id="gd" type="button">AGACHAR</button><button class="jump" id="gj" type="button">SALTAR</button></div>
-    <div class="gm-hint">Toca o mantén SALTAR (más tiempo = más alto). Agáchate para pasar las tapas voladoras.</div><div class="gm-ov" id="ov"></div></div>`;
+    <div class="gm-hint">Toca o mantén SALTAR: más tiempo, más alto (las paredes pides salto largo). Agáchate bajo las tapas voladoras.</div><div class="gm-ov" id="ov"></div></div>`;
   let pid = null, game = null, bestNow = (est.top.find(t => t.apodo === lsGet('pz_apodo')) || {}).puntaje || 0, isReal = real;
   game = createGame($('#gc'), { best: bestNow, onEnd });
   const bind = (id, kind) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); game.press(kind, true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => game.press(kind, false))); };
