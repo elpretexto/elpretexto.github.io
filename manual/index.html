@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0C0C0F">
+<title>Manual del dueño · El Pretexto</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preload" href="../fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Bagel Fat One';src:url(../fonts/bagel.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-800.woff2) format('woff2');font-weight:800 900;font-display:swap}
+:root{--bg:#0C0C0F;--card:#fff;--ink:#0A0A0C;--red:#D4141C;--hi:#FF2D37;--bone:#E2CFC8;--fd:'Bagel Fat One','Arial Black',system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#fff;font:700 16px/1.5 'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;background-image:radial-gradient(80% 300px at 50% 0,rgba(212,20,28,.4),transparent 72%)}
+.w{max-width:720px;margin:0 auto;padding:0 16px 60px}
+header{text-align:center;padding:34px 0 10px}
+header img{width:84px;height:84px;border-radius:50%;border:4px solid #fff;box-shadow:0 5px 0 var(--red)}
+h1{font:400 clamp(34px,10vw,52px)/.95 var(--fd);margin:14px 0 6px;text-shadow:0 4px 0 var(--red)}
+h1 span{color:var(--hi);text-shadow:0 4px 0 #fff;display:block}
+.sub{margin:0 auto;max-width:460px;opacity:.85}
+nav.idx{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+nav.idx a{color:var(--ink);background:var(--bone);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--red)}
+section{background:var(--card);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--red);padding:22px 18px 18px;margin:34px 0 0;position:relative}
+section>h2{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-1.5deg);margin:0;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 16px;font:400 17px var(--fd);letter-spacing:.04em;white-space:nowrap}
+section{padding-top:30px}
+h3{font:400 20px/1.1 var(--fd);color:var(--red);margin:18px 0 6px}
+p{margin:6px 0}ul,ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+b,strong{font-weight:900}
+.note{background:#FFF4D6;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:15px;margin:12px 0}
+.warn{background:#FFE3E3}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.lnk{display:grid;gap:10px;margin:12px 0}
+.lk{border:3px solid var(--ink);border-radius:18px;padding:12px;background:#F6F1EE}
+.lk small{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;opacity:.65}
+.lk .u{display:block;font:800 17px/1.3 'Outfit',sans-serif;word-break:break-all;color:var(--red);margin:2px 0 8px;text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:400 16px var(--fd);letter-spacing:.03em;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:9px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.go,.btn.go{background:var(--red);color:#fff;text-shadow:0 2px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.qrs{display:grid;gap:18px;margin-top:10px}
+.qc{text-align:center;border:3px solid var(--ink);border-radius:20px;padding:14px;background:#F6F1EE}
+.qc canvas{width:min(100%,300px);height:auto;border-radius:16px;border:4px solid var(--ink);background:#fff;display:block;margin:0 auto 10px}
+.qc h3{margin:0 0 8px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font:400 15px var(--fd)}
+.st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.st i{font-style:normal;background:var(--bone);border:3px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}td,th{border:2px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bone)}
+footer{text-align:center;opacity:.7;font-size:14px;margin-top:34px}
+@media print{body{background:#fff;color:#000}section{box-shadow:none;break-inside:avoid}.row,nav.idx{display:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <img src="../icons/logo-160.png" alt="El Pretexto">
+  <h1>Manual<span>del dueño</span></h1>
+  <p class="sub">Todo lo que necesitas para manejar la tienda, el panel y el Club. Guárdalo en tu celular.</p>
+  <nav class="idx" aria-label="Índice"><a href="#links">Tus links</a><a href="#qr">QR</a><a href="#entrar">Entrar</a><a href="#pedidos">Pedidos</a><a href="#productos">Productos</a><a href="#config">Configuración</a><a href="#club">Club y juego</a><a href="#resultados">Resultados</a><a href="#equipo">Equipo</a><a href="#faq">Dudas</a></nav>
+</header>
+
+<section id="links"><h2>TUS LINKS</h2>
+  <p>Estos son los tres links de tu negocio. Toca para abrirlos o copia el link para enviarlo por WhatsApp.</p>
+  <div class="lnk">
+    <div class="lk"><small>Tienda · para tus clientes</small><a class="u" href="https://elpretexto.github.io/" target="_blank" rel="noopener">https://elpretexto.github.io/</a><div class="row"><button class="go" data-copy="https://elpretexto.github.io/">Copiar</button></div></div>
+    <div class="lk"><small>Club y Juegos · para tus clientes</small><a class="u" href="https://elpretexto.github.io/club/" target="_blank" rel="noopener">https://elpretexto.github.io/club/</a><div class="row"><button class="go" data-copy="https://elpretexto.github.io/club/">Copiar</button></div></div>
+    <div class="lk"><small>Panel · solo para ti y tu equipo</small><a class="u" href="https://elpretexto.github.io/admin/" target="_blank" rel="noopener">https://elpretexto.github.io/admin/</a><div class="row"><button class="go" data-copy="https://elpretexto.github.io/admin/">Copiar</button></div></div>
+  </div>
+  <div class="note warn"><b>Importante:</b> el link del panel <b>no se publica</b>. Solo se lo das a quien trabaja contigo. Sin usuario y clave nadie puede entrar, pero mejor que no ande circulando.</div>
+</section>
+
+<section id="qr"><h2>CÓDIGOS QR</h2>
+  <p>Descárgalos como imagen para imprimirlos y pegarlos en el local, en las bolsas, en el mostrador o publicarlos en Instagram. Cuando el cliente los escanea con la cámara, se abre tu tienda.</p>
+  <div class="qrs" id="qrs"></div>
+  <div class="note"><b>Consejo:</b> imprímelos mínimo de 8 × 8 cm y pégalos en un lugar con buena luz. El del Club funciona muy bien junto al mostrador: <i>"Escanea, juega y gana un trago"</i>.</div>
+</section>
+
+<section id="entrar"><h2>ENTRAR AL PANEL</h2>
+  <ol class="steps">
+    <li>Abre <b>https://elpretexto.github.io/admin/</b> en tu celular.</li>
+    <li>Escribe tu <b>correo</b> (<span class="tag">pretextoadmin@gmail.com</span>) y tu <b>clave</b>. La clave te la entrega quien montó la tienda; guárdala bien.</li>
+    <li>Para tenerlo como una app: en el navegador toca <b>Compartir → Agregar a pantalla de inicio</b> (iPhone) o <b>⋮ → Instalar aplicación</b> (Android). Así lo abres con un toque, como cualquier app.</li>
+  </ol>
+  <h3>Qué ves arriba</h3>
+  <table><tr><th>Pestaña</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Resultados</b></td><td>Cuánto vendes, qué se vende más, a qué hora.</td></tr>
+    <tr><td><b>Pedidos</b></td><td>Los pedidos que van llegando. Aquí pasas la mayor parte del día.</td></tr>
+    <tr><td><b>Productos</b></td><td>Precios, stock, agotados y fotos.</td></tr>
+    <tr><td><b>Club</b></td><td>Validar QR de socios, premios, cumpleaños y ajustes del juego.</td></tr>
+    <tr><td><b>Configuración</b></td><td>Horario, zonas de envío, WhatsApp, pagos y ley seca.</td></tr>
+    <tr><td><b>Equipo</b></td><td>Quién más puede entrar al panel.</td></tr></table>
+  <p>Tus despachadores ven solo <b>Pedidos, Productos y Club</b>. Ellos no pueden tocar ajustes ni ver resultados.</p>
+</section>
+
+<section id="pedidos"><h2>PEDIDOS</h2>
+  <p>Cada pedido que hace un cliente aparece aquí, con sonido de alerta, con su detalle, dirección, forma de pago y botón para escribirle por WhatsApp.</p>
+  <h3>El camino de un pedido</h3>
+  <div class="st"><i>Nuevo</i> → <i>Preparando</i> → <i>En camino</i> → <i>Entregado</i></div>
+  <p>Cada vez que avanzas el pedido, toca el botón grande de la tarjeta. Si algo sale mal, puedes <b>Cancelar</b>.</p>
+  <ul>
+    <li>Arriba hay filtros: <b>Activos</b> (lo pendiente) o cada estado por separado.</li>
+    <li><b>Sonido de alerta:</b> actívalo para escuchar cuando entra un pedido nuevo. Deja la pantalla del panel abierta durante el horario.</li>
+    <li>Si un pedido incluye <b>tabaco</b>, la tarjeta te avisa: verifica la cédula al entregar.</li>
+    <li>Si el cliente paga en efectivo, ves con cuánto paga para llevar el cambio.</li>
+  </ul>
+</section>
+
+<section id="productos"><h2>PRODUCTOS</h2>
+  <ul>
+    <li><b>Buscar:</b> escribe el nombre arriba para encontrarlo rápido.</li>
+    <li><b>Precio:</b> cámbialo y se guarda solo.</li>
+    <li><b>Stock:</b> si lo llenas, el producto se descuenta con cada venta. Si lo dejas vacío, no se controla.</li>
+    <li><b>Agotado:</b> enciende el interruptor y el cliente lo ve marcado como agotado (no puede pedirlo).</li>
+    <li><b>Más vendido:</b> destaca el producto en la tienda.</li>
+    <li><b>Foto:</b> escribe el nombre del archivo de la carpeta <span class="tag">img/</span> y activa <i>Usar fotos reales</i> en Configuración. Si no hay foto, la tienda muestra el ícono de la categoría.</li>
+  </ul>
+  <div class="note">Los cambios se ven en la tienda de tus clientes en segundos. No hay que "publicar" nada.</div>
+</section>
+
+<section id="config"><h2>CONFIGURACIÓN</h2>
+  <ul>
+    <li><b>Ley seca / cerrado temporalmente:</b> un interruptor que bloquea los pedidos y muestra tu mensaje. Úsalo en feriados o cuando no puedes atender.</li>
+    <li><b>Pedido mínimo:</b> el valor mínimo para poder pedir.</li>
+    <li><b>Número de WhatsApp:</b> adonde llegan los pedidos. Formato <span class="tag">593 + 9 dígitos</span>, sin el +.</li>
+    <li><b>Entrega (minutos):</b> el tiempo estimado que ve el cliente.</li>
+    <li><b>Horario por día:</b> abre y cierra cada día. Si cierras después de medianoche, pon la hora normal (ej. 10:00 a 02:00).</li>
+    <li><b>Zonas y costo de envío:</b> agrega los sectores y lo que cobras por llegar a cada uno.</li>
+    <li><b>Pago por transferencia:</b> banco, tipo, número y titular. Si lo dejas vacío, la tienda dice que le enviarás los datos por WhatsApp.</li>
+    <li><b>Cigarrillos:</b> actívalos o desactívalos como agregado.</li>
+  </ul>
+  <p>Todo se guarda automáticamente: verás un aviso <i>"Guardado"</i> al tocar cada campo.</p>
+</section>
+
+<section id="club"><h2>CLUB Y JUEGO</h2>
+  <h3>Cómo funciona para el cliente</h3>
+  <ul>
+    <li>En la tienda hay un botón <b>CLUB</b> junto a Pedir. Lleva al juego <b>"Corre, Pretexto"</b>.</li>
+    <li>Cada día hay un <b>marcador en vivo</b>. Gana quien llegue más lejos; el premio es para el <b>primer puesto</b>.</li>
+    <li>Cualquiera puede jugar. <b>Sin Club</b> tiene menos intentos y el premio se reclama en la tienda dentro de unos minutos. <b>Con Club</b> tiene más intentos y el premio queda guardado varios días.</li>
+    <li>Para ser del Club solo deja su <b>celular y fecha de nacimiento</b>. Le sale su <b>tarjeta con QR</b>, que puede guardar o enviarse por WhatsApp.</li>
+    <li>En su <b>cumpleaños</b> recibe el regalo que tú definas (por defecto, una cerveza).</li>
+  </ul>
+  <h3>Cada día: cambiar el premio</h3>
+  <p>Entra a <b>Club → Configuración del juego</b> y escribe el <b>Premio del día</b>. Se ve de inmediato en la tienda. Puedes cambiarlo cuando quieras.</p>
+  <h3>Qué más puedes ajustar</h3>
+  <table><tr><th>Ajuste</th><th>Qué hace</th></tr>
+    <tr><td>Juego activo</td><td>Enciende o apaga el juego completo.</td></tr>
+    <tr><td>Abre / Cierra</td><td>Horario del juego y fin del día. Ahora: abre 12:00, cierra 04:00. A la hora de cierre el marcador se reinicia y se elige al ganador.</td></tr>
+    <tr><td>Intentos sin Club / con Club</td><td>Cuántas partidas por día tiene cada tipo de jugador.</td></tr>
+    <tr><td>Minutos para reclamar (sin Club)</td><td>Cuánto tiempo tiene para presentarse en el local a cobrar, desde que toca "Reclamar".</td></tr>
+    <tr><td>Días guardado (con Club)</td><td>Cuánto dura un premio guardado.</td></tr>
+    <tr><td>Regalo de cumpleaños</td><td>El texto del regalo, por ejemplo "Una cerveza".</td></tr></table>
+  <h3>En el local: entregar un premio o regalo</h3>
+  <ol class="steps">
+    <li>El cliente muestra su <b>tarjeta QR</b> o su <b>código de premio</b> (formato ABCD-1234).</li>
+    <li>En el panel entra a <b>Club</b> y usa <b>Validar</b>: toca el botón de cámara para <b>escanear el QR</b>, o escribe el código o el celular del socio.</li>
+    <li>El panel te dice si es <b>válido</b>, <b>vencido</b> o <b>ya entregado</b>, y qué le corresponde.</li>
+    <li>Toca <b>Entregar</b>. Queda registrado y no se puede cobrar dos veces.</li>
+  </ol>
+  <div class="note">El escáner con cámara funciona en Chrome de Android y en la mayoría de celulares recientes. Si el tuyo no lo tiene, el código o el celular siempre funcionan.</div>
+  <p>También ves ahí el <b>marcador de hoy</b>, los <b>premios de los últimos días</b>, el <b>total de socios</b> y los <b>cumpleaños de los próximos 30 días</b> (muy útil para escribirles y hacerlos venir).</p>
+</section>
+
+<section id="resultados"><h2>RESULTADOS</h2>
+  <ul>
+    <li><b>Ventas diarias</b> de los últimos 30 días.</li>
+    <li><b>Top 5 productos</b> y <b>ventas por categoría</b>: qué tener siempre en stock.</li>
+    <li><b>Mapa de horas:</b> qué días y a qué hora entran más pedidos. Úsalo para planificar personal y promociones.</li>
+    <li><b>Embudo y clientes:</b> cuánta gente entra, cuántos terminan comprando y cuántos repiten.</li>
+    <li><b>Combos y sugerencias:</b> ideas de combos según lo que la gente compra junto.</li>
+  </ul>
+</section>
+
+<section id="equipo"><h2>EQUIPO</h2>
+  <p>Aquí ves quién puede entrar al panel y puedes pausar o reactivar a alguien.</p>
+  <ul>
+    <li><b>Dueño:</b> ve todo y cambia todo.</li>
+    <li><b>Despachador:</b> solo Pedidos, Productos y Club (para atender y validar premios).</li>
+  </ul>
+  <p>Para agregar una persona nueva hay dos pasos: primero se crea su usuario con correo y contraseña (esto lo hace quien administra la base de datos de la tienda) y luego tú lo registras aquí con su correo, nombre y rol. Si necesitas ayuda con esto, escríbele a quien montó tu tienda.</p>
+</section>
+
+<section id="faq"><h2>DUDAS FRECUENTES</h2>
+  <h3>Un cliente dice que no le deja pedir</h3>
+  <p>Revisa que no esté activada la <b>ley seca</b>, que la tienda esté dentro de su <b>horario</b> y que el pedido llegue al <b>mínimo</b>.</p>
+  <h3>Un producto se acabó</h3>
+  <p>Productos → encuentra el producto → enciende <b>Agotado</b>.</p>
+  <h3>El cliente no encuentra su tarjeta del Club</h3>
+  <p>Que entre a <b>/club/</b> e ingrese el mismo celular y la misma fecha de nacimiento: se le vuelve a mostrar.</p>
+  <h3>¿El QR de la tarjeta se envía solo por WhatsApp?</h3>
+  <p>Por ahora el cliente toca un botón que abre WhatsApp con su tarjeta lista para enviarse a sí mismo. El envío automático requiere la API de WhatsApp Business, que es un servicio de pago aparte.</p>
+  <h3>Quiero cambiar la clave</h3>
+  <p>Pídesela a quien administra tu tienda. Cámbiala si se la diste a alguien que ya no trabaja contigo.</p>
+  <h3>Se ve algo mal o falla</h3>
+  <p>Cierra y vuelve a abrir la página. Si sigue, envía una captura de pantalla a quien montó la tienda.</p>
+</section>
+
+<footer>El Pretexto · Liquor Store · Ambato<br>Beber con moderación. Solo mayores de 18 años.</footer>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  var ITEMS = [
+    { t: 'Tienda', big: 'ESCANEA Y PIDE', url: 'https://elpretexto.github.io/', file: 'qr-tienda-el-pretexto' },
+    { t: 'Club y Juegos', big: 'JUEGA Y GANA', url: 'https://elpretexto.github.io/club/', file: 'qr-club-el-pretexto' }
+  ];
+  var logo = new Image(); logo.src = '../icons/logo-160.png';
+  function qrCanvas(url) {
+    var q = qrcode(0, 'H'); q.addData(url); q.make();
+    var n = q.getModuleCount(), m = 24, cv = document.createElement('canvas'), pad = 2, size = (n + pad * 2) * m;
+    cv.width = cv.height = size; var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, size, size); c.fillStyle = '#0A0A0C';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect((k + pad) * m, (r + pad) * m, m, m);
+    return cv;
+  }
+  function poster(it) {
+    var W = 1080, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0C0C0F'); g.addColorStop(1, '#1c0609'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W / 2, 140, 20, W / 2, 140, 640); rg.addColorStop(0, 'rgba(212,20,28,.55)'); rg.addColorStop(1, 'rgba(212,20,28,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    c.save(); c.beginPath(); c.arc(W / 2, 170, 100, 0, 7); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#D4141C'; c.stroke(); c.clip();
+    if (logo.complete && logo.naturalWidth) c.drawImage(logo, W / 2 - 92, 78, 184, 184); c.restore();
+    c.font = '400 108px "Bagel Fat One",Impact,sans-serif';
+    c.lineWidth = 16; c.strokeStyle = '#0A0A0C'; c.strokeText(it.big, W / 2, 420); c.fillStyle = '#fff'; c.fillText(it.big, W / 2, 420);
+    var qs = 700, x0 = (W - qs) / 2 - 24, y0 = 500;
+    c.fillStyle = '#D4141C'; c.beginPath(); c.roundRect ? c.roundRect(x0 + 12, y0 + 16, qs + 48, qs + 48, 48) : c.rect(x0 + 12, y0 + 16, qs + 48, qs + 48); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(x0, y0, qs + 48, qs + 48, 48) : c.rect(x0, y0, qs + 48, qs + 48); c.fill();
+    c.drawImage(qrCanvas(it.url), x0 + 24, y0 + 24, qs, qs);
+    c.font = '400 54px "Bagel Fat One",Impact,sans-serif'; c.fillStyle = '#FF2D37'; c.fillText('EL PRETEXTO · LIQUOR STORE', W / 2, 1300);
+    c.font = '800 34px Outfit,system-ui,sans-serif'; c.fillStyle = '#E2CFC8'; c.fillText(it.url.replace('https://', ''), W / 2, 1350);
+    return cv;
+  }
+  var host = document.getElementById('qrs'), cards = [];
+  ITEMS.forEach(function (it) {
+    var d = document.createElement('div'); d.className = 'qc';
+    d.innerHTML = '<h3>' + it.t + '</h3><div class="pv"></div><div class="row" style="justify-content:center"><button class="go" type="button">Descargar imagen</button><button type="button" data-q>Solo el QR</button></div>';
+    host.appendChild(d); cards.push([it, d]);
+  });
+  function save(cv, name) { cv.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }); }
+  function build() {
+    cards.forEach(function (p) {
+      var it = p[0], d = p[1], pv = d.querySelector('.pv'); pv.innerHTML = ''; var cv = poster(it); cv.style.cssText = 'width:min(100%,300px);height:auto;border-radius:16px;border:4px solid #0A0A0C;display:block;margin:0 auto 10px'; pv.appendChild(cv);
+      var b = d.querySelectorAll('button'); b[0].onclick = function () { save(poster(it), it.file + '-afiche'); }; b[1].onclick = function () { save(qrCanvas(it.url), it.file); };
+    });
+  }
+  build(); logo.onload = build;
+  if (document.fonts && document.fonts.load) document.fonts.load('400 60px "Bagel Fat One"').then(build);
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.dataset.copy, done = function () { var o = b.textContent; b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = o; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else { var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (e) {} i.remove(); done(); }
+    };
+  });
+})();
+</script>
+</body>
+</html>
