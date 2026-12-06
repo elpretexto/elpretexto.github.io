@@ -2,6 +2,10 @@
 const W = 600, H = 260, GROUND = 216, PX_M = 36, STEP = 1 / 120;
 const speedAt = t => Math.min(20, 8 + 0.12 * t); // m/s según segundos de juego
 
+const IM = {};
+['mascota-vaso', 'obs-hielo', 'obs-caja', 'obs-tapa', 'obs-torre'].forEach(n => { const i = new Image(); i.src = '../img/club/' + n + '.webp'; IM[n] = i; });
+const spr = (c, n, x, y, w, h) => { const i = IM[n]; if (i && i.complete && i.naturalWidth) c.drawImage(i, x, y, w, h); };
+
 export function createGame(canvas, { onEnd, best = 0 } = {}) {
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -26,19 +30,16 @@ export function createGame(canvas, { onEnd, best = 0 } = {}) {
   function spawn(v) {
     const d = st.dist, r = rnd();
     let o;
-    if (d > 120 && r < .26) o = { k: 'fly', w: 34, h: 16, y: GROUND - 34 - 16 + (rnd() < .3 ? -14 : 0) };
-    else if (d > 220 && r < .42) o = { k: 'stack', w: 34, h: 58, y: GROUND - 58 };
-    else if (r < .7) { const n = d > 260 && rnd() < .4 ? 3 : (rnd() < .5 ? 2 : 1); o = { k: 'crate', n, w: 30 * n, h: 36, y: GROUND - 36 }; }
-    else { const n = rnd() < .5 ? 1 : 2; o = { k: 'ice', n, w: 24 * n, h: 26, y: GROUND - 26 }; }
-    // un vuelo bajo exige agacharse; uno alto se puede pasar corriendo (la gente prueba ambas cosas)
-    if (o.k === 'fly' && o.y < GROUND - 56) o.y = GROUND - 34 - 16;
+    if (d > 120 && r < .26) o = { k: 'fly', w: 36, h: 36, y: GROUND - 66 }; // obliga a agacharse
+    else if (d > 220 && r < .42) o = { k: 'stack', w: 50, h: 68, y: GROUND - 68 };
+    else if (r < .7) { const n = d > 300 && rnd() < .35 ? 2 : 1; o = { k: 'crate', n, w: 54 * n, h: 50, y: GROUND - 50 }; }
+    else { const n = rnd() < .4 ? 2 : 1; o = { k: 'ice', n, w: 34 * n, h: 34, y: GROUND - 34 }; }
     o.x = W + 30;
     st.obs.push(o);
-    const vpx = v * PX_M;
-    st.since = -(vpx * (0.82 + rnd() * .95)) - o.w; // distancia hasta el siguiente
+    st.since = -(v * PX_M * (0.85 + rnd() * .95)) - o.w; // distancia hasta el siguiente
   }
   function hit(o) {
-    const h = duck && onGround() ? 28 : 50, w = duck && onGround() ? 34 : 24, px = 70, py = st.y - h;
+    const h = duck && onGround() ? 28 : 50, w = duck && onGround() ? 38 : 32, px = 66, py = st.y - h;
     const m = 6; // margen de perdón
     return px + m < o.x + o.w - m && px + w - m > o.x + m && py + m < o.y + o.h - m && py + h - m > o.y + m;
   }
@@ -103,44 +104,22 @@ export function createGame(canvas, { onEnd, best = 0 } = {}) {
     ctx.font = '800 13px system-ui,sans-serif'; ctx.lineWidth = 4; const bt = 'Mejor hoy ' + Math.max(best, 0) + ' m'; ctx.strokeText(bt, W - 14, 52); ctx.fillStyle = BONE; ctx.fillText(bt, W - 14, 52);
     ctx.restore();
   }
-  function eyesAngry(cx, cy, d) { [-1, 1].forEach(s => { circ(cx + s * d, cy, 3.6, '#fff', 2); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(cx + s * d, cy + .8, 1.7, 0, 7); ctx.fill(); line(cx + s * d - 4.5 * s * -1 - 0, cy - 6, cx + s * d + 4.5 * s * -1, cy - 4 + (s > 0 ? -2 : 2), 2.4); }); }
   function drawObs(o) {
-    if (o.k === 'ice') for (let i = 0; i < o.n; i++) { const x = o.x + i * 24; box(x, o.y, 22, o.h, 5, '#fff'); ctx.fillStyle = BONE; ctx.fillRect(x + 4, o.y + o.h - 8, 14, 3); eyesAngry(x + 11, o.y + 11, 4.6); }
-    else if (o.k === 'crate') for (let i = 0; i < o.n; i++) {
-      const x = o.x + i * 30; ctx.fillStyle = INK; [6, 14, 22].forEach(bx => { box(x + bx - 2.5, o.y - 9, 5, 10, 2, i % 2 ? RED : '#fff', 2); });
-      box(x, o.y, 28, o.h, 4, '#fff'); ctx.fillStyle = RED; ctx.fillRect(x + 3, o.y + 13, 22, 9); ctx.fillStyle = '#fff'; ctx.fillRect(x + 11, o.y + 15, 6, 5);
-    } else if (o.k === 'stack') {
-      box(o.x, o.y, o.w, o.h, 4, INK, 3); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(o.x + 4, o.y + 4, o.w - 8, o.h - 8); ctx.fillStyle = RED; ctx.fillRect(o.x + 4, o.y + 22, o.w - 8, 12); eyesAngry(o.x + o.w / 2, o.y + 13, 6);
-    } else { // tapa voladora con ojos
-      const cx = o.x + o.w / 2, cy = o.y + o.h / 2; ctx.save(); ctx.translate(cx, cy);
-      ctx.save(); ctx.rotate(st.t * 5); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 11 : 16; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-      circ(0, 0, 8, RED, 2.5); circ(-3, -1, 2.4, '#fff', 1.5); circ(3, -1, 2.4, '#fff', 1.5); ctx.restore();
-    }
+    if (o.k === 'ice') for (let i = 0; i < o.n; i++) spr(ctx, 'obs-hielo', o.x + i * 34 - 3, o.y - 3, 40, 40);
+    else if (o.k === 'crate') for (let i = 0; i < o.n; i++) spr(ctx, 'obs-caja', o.x + i * 54 - 5, o.y + o.h + 3 - 62, 64, 62);
+    else if (o.k === 'stack') spr(ctx, 'obs-torre', o.x - 5, o.y - 2, 60, 72);
+    else { ctx.save(); ctx.translate(o.x + o.w / 2, o.y + o.h / 2); ctx.rotate(Math.sin(st.t * 7) * .22); spr(ctx, 'obs-tapa', -22, -22, 44, 47); ctx.restore(); }
   }
   function drawPlayer() {
-    const cx = 82, ducking = duck && onGround(), air = !onGround(), sw = onGround() && !ducking ? Math.sin(st.run * 2.4) : 0;
+    const cx = 80, ducking = duck && onGround(), air = !onGround(), step = Math.floor(st.run * 1.5) % 2;
     ctx.save();
+    // sombra
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(cx, GROUND + 3, air ? 14 : 22, 4, 0, 0, 7); ctx.fill();
     if (over) { ctx.translate(cx, st.y - 24); ctx.rotate(1.1); ctx.translate(-cx, 24 - st.y); }
-    ctx.translate(cx, st.y); if (ducking) ctx.scale(1.3, .56); else if (air) ctx.scale(.94, 1.07); ctx.translate(-cx, -st.y);
-    const y = st.y + (onGround() && !ducking ? Math.abs(sw) * -1.5 : 0);
-    // piernas y zapatillas
-    const l1 = air ? -5 : sw * 7, l2 = air ? 6 : -sw * 7;
-    line(cx - 6, y - 18, cx - 6 + l1, y - 6); line(cx + 6, y - 18, cx + 6 + l2, y - 6);
-    ctx.save(); [[cx - 6 + l1 - 2, y - 3], [cx + 6 + l2 + 2, y - 3]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.ellipse(sx + 2, sy, 8, 4.4, 0, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke(); }); ctx.restore();
-    // asa
-    ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(cx + 14, y - 40); ctx.quadraticCurveTo(cx + 28, y - 38, cx + 27, y - 30); ctx.quadraticCurveTo(cx + 26, y - 22, cx + 14, y - 22); ctx.stroke();
-    ctx.strokeStyle = RED; ctx.lineWidth = 3; ctx.stroke();
-    // brazo y guantes
-    const a1 = air ? -8 : -sw * 6;
-    line(cx - 15, y - 32, cx - 24, y - 26 + a1, 3); circ(cx - 26, y - 26 + a1, 4.6, '#fff', 2.4);
-    // cuerpo
-    box(cx - 15, y - 48, 30, 32, 7, RED); ctx.fillStyle = REDH; ctx.fillRect(cx - 11, y - 43, 4, 20);
-    // espuma
-    circ(cx - 9, y - 52, 6.5, '#fff', 2.6); circ(cx + 9, y - 52, 6.5, '#fff', 2.6); circ(cx, y - 56, 8, '#fff', 2.6); ctx.fillStyle = '#fff'; ctx.fillRect(cx - 12, y - 52, 24, 6);
-    // cara
-    if (over) { [-5.5, 5.5].forEach(d => { line(cx + d - 3, y - 39, cx + d + 3, y - 33, 2.4); line(cx + d + 3, y - 39, cx + d - 3, y - 33, 2.4); }); }
-    else { [-5.5, 5.5].forEach(d => { circ(cx + d, y - 36, 4.6, '#fff', 2.2); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(cx + d + 1.2, y - 35.4, 2.2, 0, 7); ctx.fill(); }); }
-    ctx.fillStyle = INK; ctx.beginPath(); if (over) { ctx.arc(cx, y - 26, 3, 0, 7); } else { ctx.moveTo(cx - 6, y - 28); ctx.quadraticCurveTo(cx, y - 19, cx + 6, y - 28); } ctx.closePath(); ctx.fill();
+    ctx.translate(cx, st.y); if (ducking) ctx.scale(1.25, .56); else if (air) ctx.scale(.94, 1.07);
+    if (!over && onGround() && !ducking) ctx.translate(0, -Math.abs(Math.sin(st.run * 2.4)) * 3.5);
+    if (step && !air) ctx.scale(-1, 1);
+    spr(ctx, 'mascota-vaso', -26, -68, 52, 67);
     ctx.restore();
   }
   function round() { /* compat */ }

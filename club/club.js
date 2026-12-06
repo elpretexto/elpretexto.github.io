@@ -45,11 +45,11 @@ function render() {
       ${fl(A.spark('#fff', 'width="22"'), 'left:40%;top:150px;--dl:.2s', 'tw')}${fl(A.spark('#fff', 'width="16"'), 'right:44%;top:60px;--dl:1.1s', 'tw')}${fl(A.spark('#E2CFC8', 'width="14"'), 'left:8%;top:120px;--dl:.7s', 'tw')}
       <h1 class="hero-t">Club<span>Pretexto</span></h1><p class="hero-s">JUEGA · GANA · BRINDA</p>
       <div class="hero-photo"><img src="../img/club/bartender.jpg" alt="Barman sirviendo un coctel rojo" width="360" height="360"></div>
-      <div class="hero-mascot mc">${A.shot('width="100%"')}</div>
+      <div class="hero-mascot mc"><img src="../img/club/mascota-vaso.webp" alt="" width="300" height="386"></div>
       <div class="hero-badge"><small>Juega de</small><b>${esc(est.abre)}</b><small>a ${esc(est.cierra)}</small></div>
     </section>
     <section class="stk prize"><div class="rib">PREMIO DE HOY</div>
-      <span class="prize-m mc" style="left:-10px;top:-62px;width:62px;--dl:.5s">${A.mug('width="62"')}</span><span class="prize-m mc" style="right:-6px;top:-66px;width:58px;--dl:1.2s">${A.shaker('width="58"')}</span>
+      
       <div class="prize-t">${esc(est.premio)}</div>
       <p>Gana quien llegue más lejos hoy. El marcador se reinicia a las ${esc(est.cierra)}.</p>
       ${est.ganador_previo ? `<span class="champ">👑 Último campeón: <b>${esc(est.ganador_previo.apodo || 'Anónimo')}</b> · ${est.ganador_previo.puntaje} m</span>` : ''}
@@ -59,7 +59,7 @@ function render() {
     ${premioHtml()}
     <section class="stk board"><div class="rib">MARCADOR DE HOY</div>
       ${est.top.length ? `<ol class="lb">${est.top.map((t, i) => `<li class="r${i}${me && t.apodo === me ? ' me' : ''}"><span class="pos">${i === 0 ? A.crown() : i + 1}</span><span class="nm">${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="m">${t.puntaje} m</span></li>`).join('')}</ol>`
-      : `<div class="lb-empty">${A.shaker('width="96" class="mc"')}<b style="font:400 22px var(--fd)">¡Sé el primero!</b><span class="c-note">Todavía nadie ha jugado hoy.</span></div>`}
+      : `<div class="lb-empty"><img class="mc" src="../img/club/mascota-coctelera.webp" alt="" width="130" height="137"><b style="font:400 22px var(--fd)">¡Sé el primero!</b><span class="c-note">Todavía nadie ha jugado hoy.</span></div>`}
       <p class="c-note">Se actualiza solo · ⭐ socio del Club</p></section>
     ${card ? cardHtml() : formHtml()}`;
   const p = $('#play'); if (p) p.onclick = () => openGame(true);
@@ -70,7 +70,7 @@ function render() {
 // ---------- Premio ganado ----------
 function premioHtml() {
   const p = est.mi_premio; if (!p) return '';
-  const head = `<div class="rib">🎉 ¡GANASTE!</div><span class="prize-m mc" style="right:-4px;top:-64px;width:60px">${A.bottle('width="60"')}</span>`;
+  const head = `<div class="rib">🎉 ¡GANASTE!</div><span class="prize-m mc" style="right:-6px;top:-86px;width:64px"><img src="../img/club/mascota-botella.webp" alt="" width="128" height="198"></span>`;
   if (p.revelado) return `<section class="stk win">${head}<div class="big">${esc(p.texto)}</div><div class="code">${esc(p.codigo.slice(0, 4))}-${esc(p.codigo.slice(4))}</div>
     <div class="cd" id="cd">${p.club ? 'Guardado en tu tarjeta hasta el ' + fmt(p.vence) : ''}</div><p class="c-note" style="text-align:center">Muéstralo en la tienda${p.club ? '' : '. Vence en pocos minutos'}.</p></section>`;
   return `<section class="stk win">${head}<div class="big">${esc(p.texto)}</div>
@@ -114,7 +114,7 @@ const dataUrl = async url => { const b = await (await fetch(url)).blob(); return
 let assets = null;
 const CW = 600, CH = 920, FONT = "Impact,'Arial Black','Arial Rounded MT Bold',sans-serif";
 async function drawCard(cv) {
-  if (!assets) assets = { logo: await dataUrl('../icons/logo-160.png'), photo: await dataUrl('../img/club/coctel.jpg') };
+  if (!assets) assets = { logo: await dataUrl('../icons/logo-160.png'), photo: await dataUrl('../img/club/coctel.jpg'), mascot: await dataUrl('../img/club/mascota-jarra.webp') };
   const q = qrcode(0, 'M'); q.addData('PZ-' + token); q.make(); const n = q.getModuleCount(), S = 8, pad = 4, qs = (n + pad * 2) * S, x0 = (CW - qs) / 2, y0 = 250;
   let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += `M${x0 + (k + pad) * S} ${y0 + (r + pad) * S}h${S}v${S}h-${S}z`;
   const ink = A.INK, nm = esc((card.apodo || 'Socio').toUpperCase());
@@ -127,7 +127,7 @@ async function drawCard(cv) {
     <rect x="${x0 + 8}" y="${y0 + 10}" width="${qs}" height="${qs}" rx="28" fill="${ink}"/><rect x="${x0}" y="${y0}" width="${qs}" height="${qs}" rx="28" fill="#fff" stroke="${ink}" stroke-width="7"/><path d="${d}" fill="${ink}"/>
     ${T(nm.length > 12 ? nm.slice(0, 12) : nm, y0 + qs + 78, 56, '#fff', 12)}
     <text x="${CW / 2}" y="${y0 + qs + 124}" text-anchor="middle" font-family="${FONT}" font-size="30" fill="#fff" stroke="${ink}" stroke-width="7" paint-order="stroke" letter-spacing="3">+${esc(card.telefono)}</text>
-    ${A.mug('x="16" y="684" width="160" height="176"')}
+    <image href="${assets.mascot}" xlink:href="${assets.mascot}" x="8" y="650" width="190" height="234" preserveAspectRatio="xMidYMid meet"/>
     <circle cx="470" cy="752" r="104" fill="${ink}"/><clipPath id="ph"><circle cx="470" cy="752" r="92"/></clipPath><image href="${assets.photo}" xlink:href="${assets.photo}" x="378" y="660" width="184" height="184" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/><circle cx="470" cy="752" r="94" fill="none" stroke="#fff" stroke-width="8"/>
     ${T('MUESTRA ESTE QR EN EL LOCAL', CH - 30, 24, '#fff', 8)}</svg>`;
   const full = svg.replace('</svg>', `<circle cx="508" cy="76" r="50" fill="#fff" stroke="${ink}" stroke-width="7"/><clipPath id="lg"><circle cx="508" cy="76" r="44"/></clipPath><image href="${assets.logo}" xlink:href="${assets.logo}" x="464" y="32" width="88" height="88" clip-path="url(#lg)"/></svg>`);
@@ -171,7 +171,7 @@ function openGame(real) {
     const ov = $('#ov'); $('#gl').textContent = isReal ? `Intentos restantes: ${left()}` : 'Modo práctica';
     const reason = !est.activo ? 'El juego está en pausa.' : !est.abierto ? `El juego está cerrado. Abre a las ${est.abre}.` : left() <= 0 ? 'Ya usaste tus intentos de hoy.' : '';
     if (isReal && reason) { isReal = false; }
-    ov.innerHTML = `<span class="gm-m mc" style="left:-6px;bottom:-4px;width:84px">${A.bottle('width="84"')}</span><span class="gm-m mc" style="right:-4px;bottom:-4px;width:84px;--dl:.8s">${A.mug('width="84"')}</span><h3>Corre, Pretexto</h3><p>${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
+    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-jarra.webp" alt="" width="120"></span><h3>Corre, Pretexto</h3><p>${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
       ${isReal ? `<input id="ap" maxlength="14" placeholder="Tu apodo" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '')}" aria-label="Tu apodo">` : ''}
       <div class="gbtn"><button class="go" id="st" type="button">${isReal ? 'Empezar' : 'Practicar'}</button></div><p id="er" style="color:var(--red-hi)"></p>`;
     ov.hidden = false; game.idle();
@@ -187,12 +187,12 @@ function openGame(real) {
   }
   async function onEnd(score) {
     const ov = $('#ov'); ov.hidden = false;
-    if (!isReal || pid == null) { ov.innerHTML = `<span class="gm-m mc" style="right:-4px;bottom:-4px;width:84px">${A.shot('width="84"')}</span><h3>¡Choque!</h3><div class="big">${score} m</div><p>Práctica: no cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
+    if (!isReal || pid == null) { ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-vaso.webp" alt="" width="84"></span><h3>¡Choque!</h3><div class="big">${score} m</div><p>Práctica: no cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
     ov.innerHTML = `<h3>¡Choque!</h3><div class="big">${score} m</div><p>Guardando tu puntaje…</p>`;
     let res = null; try { res = await api.juegoTerminar(pid, dev, score); } catch { /* sin conexión */ }
     pid = null; if (res && res.ok) bestNow = Math.max(bestNow, res.mejor || score);
     const again = left() > 0 && est.abierto;
-    ov.innerHTML = `<span class="gm-m mc" style="left:-4px;bottom:-4px;width:84px">${res && res.ok && res.puesto === 1 ? A.mug('width="84"') : A.shaker('width="84"')}</span><h3>${res && res.ok ? (res.puesto === 1 ? '¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</h3><div class="big">${score} m</div>
+    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/${res && res.ok && res.puesto === 1 ? 'mascota-jarra' : 'mascota-coctelera'}.webp" alt="" width="84"></span><h3>${res && res.ok ? (res.puesto === 1 ? '¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</h3><div class="big">${score} m</div>
       <p>${res && res.ok ? `Tu mejor de hoy: ${res.mejor} m` : 'Revisa tu conexión.'} · ${left()} intentos más</p>
       <div class="gbtn">${again ? '<button class="go" id="again" type="button">Otra vez</button>' : '<button class="go" id="prac2" type="button">Practicar</button>'}<button id="cl" type="button">Marcador</button></div>`;
     if (res && res.ok && res.puesto === 1) confetti(ov);
