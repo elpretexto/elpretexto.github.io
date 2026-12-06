@@ -184,3 +184,11 @@ details.cig[open] summary::after{content:"−"}
 .club-btn:active{transform:translateY(-50%) scale(.93)}
 @keyframes clubpulse{0%,100%{box-shadow:0 5px 0 #D4141C,0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 5px 0 #D4141C,0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.club-btn{animation:none}}
+
+/* Club: botón ilustrado + personaje sutil */
+.club-btn{left:calc(50% + 58px);width:64px;height:64px;overflow:visible;background:#D4141C;border:3px solid #0A0A0C;box-shadow:0 5px 0 #0A0A0C,0 10px 18px -8px rgba(0,0,0,.8);color:#fff;animation:clubpulse2 2.6s ease-in-out infinite}
+.club-btn img{position:absolute;left:50%;top:-12px;width:54px;height:auto;transform:translateX(-50%);filter:drop-shadow(0 2px 0 rgba(10,10,12,.35));pointer-events:none}
+.club-btn span{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#fff;color:#0A0A0C;border:2.5px solid #0A0A0C;border-radius:999px;padding:3px 7px 2px;font-size:10px;box-shadow:0 2px 0 #D4141C}
+@keyframes clubpulse2{0%,100%{box-shadow:0 5px 0 #0A0A0C,0 0 0 0 rgba(255,45,55,.55)}50%{box-shadow:0 5px 0 #0A0A0C,0 0 0 10px rgba(255,45,55,0)}}
+.cta-pal{position:absolute;right:calc(50% + 62px);bottom:6px;width:40px;height:auto;transform:scaleX(-1);opacity:.9;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+@media (prefers-reduced-motion:reduce){.club-btn{animation:none}}
