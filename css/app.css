@@ -222,3 +222,18 @@ details.cig[open] summary::after{content:"−"}
 .mfoot p{margin:0 0 10px;font-size:13px;color:var(--tx2);text-align:center}
 .mbtns{display:flex;gap:10px}.mbtns .mok{flex:1}
 .mgps{flex:none;height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;display:flex;align-items:center;gap:6px}
+
+/* Crédito 33r */
+.by33r{--n:var(--by33r-color,currentColor);display:inline-flex;gap:.45em;align-items:baseline;font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:lowercase;color:inherit;text-decoration:none}
+.by33r span{opacity:.62;transition:opacity .2s}
+.by33r b{font-weight:800;font-size:1.3em;letter-spacing:.05em;color:transparent;-webkit-text-stroke:.7px var(--n);text-shadow:0 0 3px var(--n),0 0 8px var(--n),0 0 16px var(--n);animation:by33r-glow 3.2s ease-in-out infinite}
+@supports not (-webkit-text-stroke:1px #000){.by33r b{color:var(--n)}}
+.by33r:hover span,.by33r:focus-visible span{opacity:1}
+.by33r:focus-visible{outline:2px solid var(--n);outline-offset:4px;border-radius:3px}
+@keyframes by33r-glow{0%,100%{text-shadow:0 0 3px var(--n),0 0 8px var(--n),0 0 16px var(--n)}50%{text-shadow:0 0 4px var(--n),0 0 11px var(--n),0 0 22px var(--n)}}
+.by33r--light b{-webkit-text-stroke:.8px var(--n);text-shadow:0 0 2px var(--n),0 0 6px var(--n)}
+@media (prefers-reduced-motion:reduce){.by33r b{animation:none}}
+.foot .by33r{color:var(--tx2);text-decoration:none;padding:0;white-space:nowrap}
+.foot .by33r span{display:inline;overflow:visible;text-overflow:clip}
+.foot .by33r{margin-left:auto}
+@media (max-width:520px){.foot{flex-direction:column;justify-content:center;gap:3px;height:auto;padding:2px 0 4px}.foot>span{white-space:normal;text-align:center}.foot .by33r{margin:0 auto}}
