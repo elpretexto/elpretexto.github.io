@@ -171,7 +171,7 @@ function openGame(real) {
     const ov = $('#ov'); $('#gl').textContent = isReal ? `Intentos restantes: ${left()}` : 'Modo práctica';
     const reason = !est.activo ? 'El juego está en pausa.' : !est.abierto ? `El juego está cerrado. Abre a las ${est.abre}.` : left() <= 0 ? 'Ya usaste tus intentos de hoy.' : '';
     if (isReal && reason) { isReal = false; }
-    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-jarra.webp" alt="" width="120"></span><h3>Corre, Pretexto</h3><p>${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
+    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-jarra.webp" alt="" width="120"></span><h3>Corre, Pretexto</h3><p class="rs-n">${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
       ${isReal ? `<input id="ap" maxlength="14" placeholder="Tu apodo" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '')}" aria-label="Tu apodo">` : ''}
       <div class="gbtn"><button class="go" id="st" type="button">${isReal ? 'Empezar' : 'Practicar'}</button></div><p id="er" style="color:var(--red-hi)"></p>`;
     ov.hidden = false; game.idle();
@@ -187,13 +187,17 @@ function openGame(real) {
   }
   async function onEnd(score) {
     const ov = $('#ov'); ov.hidden = false;
-    if (!isReal || pid == null) { ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-vaso.webp" alt="" width="84"></span><h3>¡Choque!</h3><div class="big">${score} m</div><p>Práctica: no cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
-    ov.innerHTML = `<h3>¡Choque!</h3><div class="big">${score} m</div><p>Guardando tu puntaje…</p>`;
+    if (!isReal || pid == null) { ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-vaso.webp" alt="" width="84"></span><div class="rs-k">Práctica</div><div class="big">${score}<small>m</small></div><p class="rs-n">No cuenta para el marcador.</p><div class="gbtn"><button class="go" id="again" type="button">Otra vez</button><button id="cl" type="button">Cerrar</button></div>`; $('#again').onclick = start; $('#cl').onclick = close; return; }
+    ov.innerHTML = `<div class="rs-k">¡Choque!</div><div class="big">${score}<small>m</small></div><p class="rs-n">Guardando tu puntaje…</p>`;
     let res = null; try { res = await api.juegoTerminar(pid, dev, score); } catch { /* sin conexión */ }
     pid = null; if (res && res.ok) bestNow = Math.max(bestNow, res.mejor || score);
     const again = left() > 0 && est.abierto;
-    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/${res && res.ok && res.puesto === 1 ? 'mascota-jarra' : 'mascota-coctelera'}.webp" alt="" width="84"></span><h3>${res && res.ok ? (res.puesto === 1 ? '¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</h3><div class="big">${score} m</div>
-      <p>${res && res.ok ? `Tu mejor de hoy: ${res.mejor} m` : 'Revisa tu conexión.'} · ${left()} intentos más</p>
+    const first = res && res.ok && res.puesto === 1, n = left();
+    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/${first ? 'mascota-jarra' : 'mascota-coctelera'}.webp" alt="" width="84"></span>
+      <div class="rs-k${first ? ' top' : ''}">${res && res.ok ? (first ? '¡Vas primero!' : `Vas #${res.puesto} hoy`) : 'No se pudo guardar'}</div>
+      <div class="big">${score}<small>m</small></div>
+      <div class="rs-st"><div><small>Tu mejor de hoy</small><b>${res && res.ok ? res.mejor + ' m' : '—'}</b></div><div><small>Te quedan</small><b>${n} ${n === 1 ? 'intento' : 'intentos'}</b></div></div>
+      ${res && res.ok ? '' : '<p class="rs-n">Revisa tu conexión.</p>'}
       <div class="gbtn">${again ? '<button class="go" id="again" type="button">Otra vez</button>' : '<button class="go" id="prac2" type="button">Practicar</button>'}<button id="cl" type="button">Marcador</button></div>`;
     if (res && res.ok && res.puesto === 1) confetti(ov);
     const a = $('#again') || $('#prac2'); a.onclick = () => { isReal = !!$('#again'); start(); }; $('#cl').onclick = close;
