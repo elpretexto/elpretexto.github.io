@@ -65,7 +65,8 @@ function paint() {
       ${f.mode === 'entrega' ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
         <label class="f">Sector<select class="in" name="zone">${cfg.zones.map(z => `<option value="${z.id}"${z.id === f.zone ? ' selected' : ''}>${esc(z.name)} · ${S.money(z.cost)}</option>`).join('')}</select></label>
         <label class="f">Dirección o referencia<input class="in${errs.address ? ' bad' : ''}" name="address" autocomplete="street-address" placeholder="Calle principal, número, referencia" value="${esc(f.address)}"></label>
-        <button type="button" class="loc${f.geo ? ' ok' : ''}" data-act="geo">${icon(f.geo ? 'check' : 'pin', 20)}${f.geo ? 'Ubicación lista' : 'Usar mi ubicación'}</button></div>` : `<div class="legal" style="background:var(--surface);border-color:var(--line);color:var(--tx2)">Retira en El Pretexto, Ambato. Te avisamos por WhatsApp cuando esté listo.</div>`}
+        <button type="button" class="loc${f.geo ? ' ok' : ''}" data-act="map">${icon(f.geo ? 'check' : 'pin', 20)}${f.geo ? 'Ubicación marcada · cambiar' : 'Marcar mi ubicación en el mapa'}</button>
+        <p class="hint">${f.geo ? 'Revisa que el pin esté en tu puerta o casa.' : 'Con el pin en el mapa llegamos más rápido. También escribe una referencia.'}</p></div>` : `<div class="legal" style="background:var(--surface);border-color:var(--line);color:var(--tx2)">Retira en El Pretexto, Ambato. Te avisamos por WhatsApp cuando esté listo.</div>`}
       <div class="card row2">
         <label class="f">Nombre<input class="in${errs.name ? ' bad' : ''}" name="name" autocomplete="name" placeholder="Tu nombre" value="${esc(f.name)}"></label>
         <label class="f">Teléfono<input class="in${errs.phone ? ' bad' : ''}" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXX" value="${esc(f.phone)}"></label>
@@ -115,19 +116,60 @@ function onClick(e) {
   if (b.dataset.mode) { f.mode = b.dataset.mode; refreshTotals(); return; }
   if (b.dataset.pay) { f.pay = b.dataset.pay; refreshTotals(); return; }
   if (b.dataset.copy) { copyText(b.dataset.copy, b); return; }
-  if (b.dataset.act === 'geo') return geo(b);
+  if (b.dataset.act === 'map') return openMap();
   const row = b.closest('.line');
   if (row && b.dataset.act) { S.add(row.dataset.id, b.dataset.act === 'add' ? 1 : -1); vibrate(8); tick(b.dataset.act === 'add' ? 880 : 520); errs = {}; refreshTotals(); }
 }
 
-function geo(btn) {
-  if (!navigator.geolocation) { toast('Tu navegador no permite ubicación; escribe la dirección'); return; }
-  btn.textContent = 'Buscando ubicación…';
-  navigator.geolocation.getCurrentPosition(p => {
-    f.geo = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;
-    if (!f.address) f.address = 'Ubicación GPS compartida';
-    refreshTotals();
-  }, () => { toast('No pudimos ubicarte. Escribe tu dirección.'); refreshTotals(); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+// ---------- Mapa para marcar la ubicación (Leaflet + OpenStreetMap, sin llaves) ----------
+const AMBATO = [-1.2491, -78.6168];
+let leafP;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (leafP) return leafP;
+  leafP = new Promise((ok, no) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'js/vendor/leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = 'js/vendor/leaflet.js';
+    s.onload = ok; s.onerror = () => { leafP = null; no(new Error('leaflet')); }; document.head.appendChild(s);
+  });
+  return leafP;
+}
+const kmFromAmbato = ([la, lo]) => { const r = Math.PI / 180, dl = (la - AMBATO[0]) * r, dn = (lo - AMBATO[1]) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(la * r) * Math.cos(AMBATO[0] * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+async function openMap() {
+  const ov = document.createElement('div'); ov.className = 'mapov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Marca tu ubicación');
+  ov.innerHTML = `<div class="mapbar"><button type="button" class="mclose" aria-label="Cerrar">${icon('close', 22)}</button><b>Marca tu ubicación</b><span></span></div>
+    <div class="mapwrap"><div id="pmap"></div><div class="mpin" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="#D4141C" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></div><div class="mload" id="mload">Cargando mapa…</div></div>
+    <div class="mfoot"><p id="mhint">Mueve el mapa hasta que el pin quede sobre tu casa o puerta.</p><div class="mbtns"><button type="button" class="mgps" id="mgps">${icon('pin', 18)} Mi ubicación</button><button type="button" class="btn mok" id="mok">Confirmar ubicación</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => { try { map && map.remove(); } catch { /* ya cerrado */ } ov.remove(); };
+  ov.querySelector('.mclose').onclick = close;
+  let map;
+  try { await loadLeaflet(); } catch { close(); toast('No se pudo cargar el mapa. Usa "Mi ubicación" o escribe tu dirección.'); return gpsOnly(); }
+  const start = f.geo ? f.geo.split(',').map(Number) : AMBATO;
+  map = L.map('pmap', { zoomControl: false, attributionControl: true }).setView(start, f.geo ? 18 : 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  L.control.zoom({ position: 'topright' }).addTo(map);
+  ov.querySelector('#mload').remove();
+  setTimeout(() => map.invalidateSize(), 50);
+  const gps = btn => {
+    if (!navigator.geolocation) { toast('Tu navegador no permite ubicación. Mueve el mapa a mano.'); return; }
+    const t = btn.innerHTML; btn.textContent = 'Buscando…'; btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(p => { map.setView([p.coords.latitude, p.coords.longitude], 18); btn.innerHTML = t; btn.disabled = false; },
+      () => { btn.innerHTML = t; btn.disabled = false; toast('No pudimos ubicarte. Mueve el mapa a tu casa.'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+  };
+  ov.querySelector('#mgps').onclick = e => gps(e.currentTarget);
+  ov.querySelector('#mok').onclick = () => {
+    const c = map.getCenter(), pt = [c.lat, c.lng];
+    if (kmFromAmbato(pt) > 35 && !confirm('El pin está lejos de Ambato. ¿Seguro que esa es tu ubicación?')) return;
+    f.geo = `${pt[0].toFixed(5)},${pt[1].toFixed(5)}`;
+    if (!f.address) f.address = 'Ubicación marcada en el mapa';
+    vibrate(8); close(); refreshTotals();
+  };
+  if (!f.geo && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(ov.querySelector('#mgps')); }).catch(() => {});
+}
+function gpsOnly() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => { f.geo = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`; if (!f.address) f.address = 'Ubicación GPS compartida'; refreshTotals(); }, () => toast('No pudimos ubicarte. Escribe tu dirección.'), { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
 }
 
 function validate() {

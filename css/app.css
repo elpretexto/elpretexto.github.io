@@ -208,3 +208,17 @@ details.cig[open] summary::after{content:"−"}
 .bank .cpy{flex:none;height:42px;padding:0 16px;border-radius:21px;background:var(--red);color:#fff;font-weight:800;font-size:14px}
 .bank .cpy.ok{background:#1f9d5a}
 .bank .bkn{margin:0;padding:9px 0;font-size:13px;color:var(--tx2)}
+
+.hint{margin:0;font-size:12px;color:var(--tx2)}
+.mapov{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.mapbar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--safe-t)) 14px 10px;gap:10px}
+.mapbar b{font-size:17px}.mapbar span{width:44px}
+.mclose{width:44px;height:36px;border-radius:12px;background:var(--surface);display:grid;place-items:center;color:var(--tx)}
+.mapwrap{position:relative;flex:1;min-height:0}
+#pmap{position:absolute;inset:0;background:#e9e4dc}
+.mpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:500;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.mload{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2)}
+.mfoot{padding:12px 14px calc(14px + var(--safe-b));background:var(--bg);border-top:1px solid var(--line)}
+.mfoot p{margin:0 0 10px;font-size:13px;color:var(--tx2);text-align:center}
+.mbtns{display:flex;gap:10px}.mbtns .mok{flex:1}
+.mgps{flex:none;height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;display:flex;align-items:center;gap:6px}
