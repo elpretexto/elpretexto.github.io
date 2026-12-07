@@ -103,7 +103,9 @@
   "banco": "Banco Pichincha",
   "tipo": "Cuenta de ahorros",
   "numero": "2210865920",
-  "titular": "Liliana Moreira"
+  "titular": "Liliana Moreira",
+  "qr": "img/produbanco-qr.png",
+  "qrBanco": "Produbanco"
  },
  "deuna": { "nombre": "Andrea Liliana", "qr": "img/deuna-qr.png", "link": "" }
 }

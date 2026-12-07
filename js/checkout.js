@@ -37,6 +37,7 @@ function linesHtml(lines, editable = true) {
     ${editable ? `<div class="step sm"><button type="button" data-act="sub" aria-label="Quitar uno de ${esc(l.p.short)}">${icon('minus', 18, 2.4)}</button><output>${l.q}</output><button type="button" data-act="add" aria-label="Agregar uno de ${esc(l.p.short)}">${icon('plus', 18, 2.4)}</button></div>` : `<span>×${l.q}</span>`}
     <div class="lp">${S.money(l.p.price * l.q)}</div></div>`).join('');
 }
+const bankQr = () => { const b = S.store.cfg.bank || {}; return b.qr ? `<div class="note" style="text-align:center"><img src="${esc(b.qr)}" alt="QR de transferencia ${esc(b.qrBanco || '')}" width="200" height="200" loading="lazy" style="display:block;margin:0 auto 8px;max-width:60%;height:auto;border-radius:14px;background:#fff;padding:6px">Si eres cliente <b>${esc(b.qrBanco || 'de ese banco')}</b>, también puedes escanear este QR.</div>` : ''; };
 const deunaHtml = () => { const d = S.store.cfg.deuna || {}; return `<div class="note deuna">${d.qr ? `<img src="${esc(d.qr)}" alt="QR de De Una para pagar a ${esc(d.nombre || 'El Pretexto')}" width="220" height="220" style="display:block;margin:0 auto 10px;max-width:70%;height:auto;border-radius:14px;background:#fff;padding:8px">` : ''}Abre tu app <b>De Una</b>, escanea el QR${d.qr ? ' de arriba' : ' que te enviamos por WhatsApp al confirmar'} y paga <b>${S.money(total())}</b>${d.nombre ? ` a <b>${esc(d.nombre)}</b>` : ''}. Envía el comprobante por WhatsApp.${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir pago en De Una</a>` : ''}</div>`; };
 const totalsHtml = () => `<div class="card"><div class="tot"><span>Subtotal</span><span>${S.money(S.subtotal())}</span></div>
   <div class="tot"><span>${f.mode === 'entrega' ? 'Envío' : 'Retiro en local'}</span><span>${f.mode === 'entrega' ? S.money(fee()) : 'Gratis'}</span></div>
@@ -81,7 +82,7 @@ function paint() {
       ${opt('transferencia', 'Transferencia', 'Te enviamos los datos por WhatsApp')}
       ${opt('deuna', 'De Una (QR)', 'Paga escaneando el QR desde tu app')}
       ${opt('link', 'Tarjeta de crédito', 'Pide aquí tu link de pago')}</div>
-      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}${cfg.bank.correo ? `<br>${esc(cfg.bank.correo)}` : ''}<br>Envía el comprobante por WhatsApp.</p>` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
+      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}${cfg.bank.correo ? `<br>${esc(cfg.bank.correo)}` : ''}<br>Envía el comprobante por WhatsApp.</p>${bankQr()}` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
       ${f.pay === 'deuna' ? deunaHtml() : ''}
       ${f.pay === 'link' ? `<p class="note">Envía tu pedido y te mandamos por WhatsApp un <b>link de pago seguro</b> para que pagues con tu tarjeta de crédito.</p>` : ''}</div>
       <div class="card"><h3>Tu pedido</h3>${linesHtml(S.lines(), false)}</div>
