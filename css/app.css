@@ -193,3 +193,8 @@ details.cig[open] summary::after{content:"−"}
 .cta-pal{position:absolute;right:calc(50% + 62px);bottom:6px;width:40px;height:auto;transform:scaleX(-1);opacity:.9;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
 @media (prefers-reduced-motion:reduce){.club-btn{animation:none}}
 .club-btn{background:radial-gradient(circle at 32% 25%,#fff,#E2CFC8 85%)}.club-btn img{top:-14px;width:50px}
+
+.qrbox{margin-top:12px;border:2px solid var(--qc,#888);border-radius:16px;overflow:hidden;text-align:center;background:var(--surface2)}
+.qrtag{background:var(--qc,#888);color:#fff;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px}
+.qrbox img{display:block;margin:12px auto 0;width:min(62%,220px);height:auto;border-radius:14px;background:#fff;padding:6px}
+.qrbox p{margin:10px 12px 12px;font-size:13px;color:var(--tx2);line-height:1.4}
