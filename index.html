@@ -21,11 +21,12 @@
         <button id="snd" class="mini" type="button" aria-label="Sonido de teclas"></button>
       </div>
       <div class="d-main">
-        <div id="dialed" class="dialed"></div>
+        <label class="sbox"><span class="si" id="si" aria-hidden="true"></span><input id="q" class="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Busca tu licor…" aria-label="Buscar un licor para agregar al carrito" aria-controls="sres"><button id="qx" class="qx" type="button" aria-label="Borrar búsqueda" hidden></button></label>
         <button id="back" class="back" type="button" aria-label="Borrar el último producto"></button>
       </div>
     </div>
   </section>
+  <div id="sres" class="sres" role="region" aria-label="Resultados de búsqueda" hidden></div>
   <div id="quick" class="quick" aria-label="Pedidos rápidos"></div>
   <main id="grid" class="grid" aria-label="Categorías"></main>
   <div class="cta-row"><button id="cta" class="cta" type="button"></button>

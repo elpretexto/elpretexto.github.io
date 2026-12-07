@@ -57,6 +57,7 @@ function gate() {
 // ---------- Estructura fija ----------
 function buildStatic() {
   $('#back').innerHTML = icon('back', 24);
+  buildSearch();
   $('#back').onclick = () => { if (S.undoLast()) { vibrate(8); tick(520); } };
   const snd = $('#snd');
   const paintSnd = () => { snd.innerHTML = icon(soundOn() ? 'speaker' : 'mute', 18); snd.setAttribute('aria-pressed', soundOn()); snd.title = soundOn() ? 'Sonido activado' : 'Sonido silenciado'; };
@@ -98,10 +99,8 @@ function render() {
   hp.className = 'pill' + (st.open ? '' : ' off');
   hp.textContent = st.open ? (st.until && st.until !== '—' ? `Abierto hasta ${st.until}` : 'Abierto') : (st.type === 'ley' ? 'Cerrado' : 'Cerrado ahora');
 
-  const d = $('#dialed'), ls = S.lines();
-  if (!st.open) { d.className = 'dialed closed'; d.textContent = st.msg; }
-  else if (!ls.length) { d.className = 'dialed hint'; d.textContent = '¿Cuál es tu pretexto?'; }
-  else { d.className = 'dialed'; d.textContent = ls.map(l => `${l.q} ${l.p.short}`).join(' · '); }
+  const q = $('#q');
+  if (q) { q.disabled = !st.open; q.placeholder = st.open ? 'Busca tu licor… (ron, cerveza, whisky)' : st.msg; if (!st.open) { q.value = ''; closeSearch(); } }
   $('#back').disabled = !S.store.cart.log.length;
 
   const cta = $('#cta'), n = S.count(), sub = S.subtotal();
@@ -121,6 +120,7 @@ function render() {
   });
   renderQuick();
   if (sheetCat) updateSheet();
+  if (!$('#sres').hidden) paintSearch();
 }
 
 function renderQuick() {
@@ -150,9 +150,62 @@ function startCheckout() {
   openCheckout();
 }
 
+// ---------- Buscador ----------
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function searchResults(text) {
+  const toks = norm(text).split(/\s+/).filter(Boolean);
+  if (!toks.length) return [];
+  const out = [];
+  for (const p of store.prods) {
+    if (p.addon || p.upsellHidden) continue;
+    const c = S.cat(p.cat), hay = norm(`${p.name} ${p.short} ${p.size} ${c ? c.name : ''} ${p.cat}`);
+    if (!toks.every(t => hay.includes(t))) continue;
+    const nm = norm(p.name);
+    out.push({ p, s: (nm.startsWith(toks[0]) ? 0 : nm.includes(toks[0]) ? 1 : 2) + (S.isOut(p) ? 5 : 0) });
+  }
+  return out.sort((a, b) => a.s - b.s).slice(0, 12).map(x => x.p);
+}
+function buildSearch() {
+  const q = $('#q'), x = $('#qx'), box = $('#sres');
+  $('#si').innerHTML = icon('search', 20);
+  x.innerHTML = icon('close', 16);
+  q.addEventListener('input', () => { x.hidden = !q.value; paintSearch(true); });
+  q.addEventListener('focus', () => { if (q.value) paintSearch(true); });
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; closeSearch(); } if (e.key === 'Enter') q.blur(); });
+  x.onclick = () => { q.value = ''; closeSearch(); q.focus(); };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const p = S.prod(b.closest('.row').dataset.id), d = b.dataset.act === 'add' ? 1 : -1;
+    if (!p || (d > 0 && S.isOut(p))) return;
+    S.add(p.id, d); vibrate(10); tick(d > 0 ? 880 : 520);
+    if (d > 0) { once('cart'); S.track('cart_add'); maybeUpsell(p); }
+  });
+  document.addEventListener('pointerdown', e => { if (!box.hidden && !e.target.closest('#sres, .display, .toast')) { q.blur(); } });
+}
+function closeSearch() { const q = $('#q'), x = $('#qx'), box = $('#sres'); if (x) x.hidden = !(q && q.value); if (box) { box.hidden = true; box.innerHTML = ''; box.dataset.k = ''; } }
+function paintSearch(force) {
+  const q = $('#q'), box = $('#sres'), text = q.value.trim();
+  if (!text) return closeSearch();
+  const res = searchResults(text);
+  box.hidden = false;
+  const d = $('#display'); box.style.top = (d.offsetTop + d.offsetHeight + 6) + 'px';
+  const key = text + '|' + res.map(p => p.id + (S.isOut(p) ? 'x' : '')).join();
+  if (force || box.dataset.k !== key) {
+    box.dataset.k = key;
+    box.innerHTML = res.length ? res.map(p => { const c = S.cat(p.cat); return `<div class="row${S.isOut(p) ? ' out' : ''}" data-id="${p.id}" style="--ac:${c ? c.accent : '#888'}"><div class="ph">${icon(p.cat, 26)}${store.cfg.realImages && p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="info"><b>${esc(p.name)}</b><small>${esc(p.size)}</small>${S.isOut(p) ? '<span class="tag">Agotado</span>' : `<span class="pr">${S.money(p.price)}</span>`}</div><div class="step"></div></div>`; }).join('')
+      : `<p class="none">No encontramos "${esc(text)}". Prueba con otra palabra o elige una categoría abajo.</p>`;
+  }
+  box.querySelectorAll('.row').forEach(r => {
+    const p = S.prod(r.dataset.id), n = S.qty(p.id), st = r.querySelector('.step');
+    const html = S.isOut(p) ? '' : (n ? `<button type="button" data-act="sub" aria-label="Quitar uno de ${esc(p.short)}">${icon('minus', 20, 2.4)}</button><output>${n}</output><button type="button" data-act="add" aria-label="Agregar uno de ${esc(p.short)}">${icon('plus', 20, 2.4)}</button>`
+      : `<button type="button" class="add" data-act="add" aria-label="Agregar ${esc(p.short)}">${icon('plus', 22, 2.4)}</button>`);
+    if (st.dataset.h !== html) { st.dataset.h = html; st.innerHTML = html; }
+  });
+}
+
 // ---------- Bottom sheet ----------
 function openSheet(cid) {
-  sheetCat = cid;
+  sheetCat = cid; { const q = $('#q'); if (q) q.value = ''; closeSearch(); }
   const c = S.cat(cid), root = $('#sheet-root');
   root.innerHTML = `<div class="ov"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" style="--ac:${c.accent}">
