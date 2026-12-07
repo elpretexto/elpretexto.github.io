@@ -118,7 +118,7 @@ function pedidos(v) {
   setTimeout(() => fresh.clear(), 2600);
 }
 function card(o) {
-  const pay = { efectivo: 'Efectivo', transferencia: 'Transferencia', deuna: 'De Una (QR)', link: 'Link de pago' }[o.pay], nx = NEXT[o.status];
+  const pay = { efectivo: 'Efectivo', transferencia: 'Transferencia', deuna: 'De Una (QR)', link: 'Tarjeta (enviar link)' }[o.pay], nx = NEXT[o.status];
   return `<article class="oc${fresh.has(o.id) ? ' fresh' : ''}" style="--c:${STAT_COL[o.status]}"><div class="hd"><b>#${esc(o.id)}</b><span class="tg" style="color:${STAT_COL[o.status]}">${o.status}</span><small>${ago(o.ts)}</small></div>
     <div class="it">${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(' · ')}</div>
     <div class="meta"><b>${money(o.total)}</b><span>${esc(o.name)} · <a href="https://wa.me/${esc(o.phone)}" target="_blank" rel="noopener" style="color:var(--bone)">${esc(o.phone)}</a></span>
@@ -195,7 +195,8 @@ async function config(v) {
       <button class="btn ghost" id="addz" type="button" style="height:44px;font-size:14px">+ Agregar zona</button></div>
     <div class="card wide"><h3>Pago por transferencia y De Una</h3><p class="note" style="margin:0 0 8px">Si dejas vacío el número de cuenta, la tienda dice que enviarás los datos por WhatsApp.</p>
       <div class="row2"><label class="f">Banco<input class="in" data-k="bank.banco" value="${esc(c.bank?.banco || '')}"></label><label class="f">Tipo de cuenta<input class="in" data-k="bank.tipo" value="${esc(c.bank?.tipo || '')}"></label>
-      <label class="f">Número de cuenta<input class="in" data-k="bank.numero" inputmode="numeric" value="${esc(c.bank?.numero || '')}"></label><label class="f">Titular<input class="in" data-k="bank.titular" value="${esc(c.bank?.titular || '')}"></label></div>
+      <label class="f">Número de cuenta<input class="in" data-k="bank.numero" inputmode="numeric" value="${esc(c.bank?.numero || '')}"></label><label class="f">Titular<input class="in" data-k="bank.titular" value="${esc(c.bank?.titular || '')}"></label>
+      <label class="f">Correo (opcional)<input class="in" data-k="bank.correo" inputmode="email" value="${esc(c.bank?.correo || '')}"></label></div>
       <h3 style="margin-top:14px">De Una (pago con QR)</h3><p class="note" style="margin:0 0 8px">Sube la imagen del QR de tu negocio a la carpeta <b>img/</b> y escribe aquí su nombre de archivo (ej. img/deuna-qr.png). Si lo dejas vacío, el cliente recibe el QR por WhatsApp.</p>
       <div class="row2"><label class="f">Nombre del negocio en De Una<input class="in" data-k="deuna.nombre" value="${esc(c.deuna?.nombre || '')}"></label><label class="f">Imagen del QR<input class="in" data-k="deuna.qr" placeholder="img/deuna-qr.png" value="${esc(c.deuna?.qr || '')}"></label></div>
       <label class="f" style="margin-top:8px">Link de pago De Una (opcional)<input class="in" data-k="deuna.link" inputmode="url" placeholder="https://…" value="${esc(c.deuna?.link || '')}"></label></div></div>`;

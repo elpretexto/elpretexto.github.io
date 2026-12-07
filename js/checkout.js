@@ -9,7 +9,7 @@ let f, step, errs, root, done;
 export function openCheckout() {
   const c = S.rd(S.K.cust, {});
   const cfg = S.store.cfg;
-  f = { mode: c.mode || 'entrega', zone: c.zone || cfg.zones[0]?.id, address: c.address || '', geo: '', name: c.name || '', phone: c.phone || '', pay: c.pay || 'efectivo', cashWith: '' };
+  f = { mode: c.mode || 'entrega', zone: c.zone || cfg.zones[0]?.id, address: c.address || '', geo: '', name: c.name || '', phone: c.phone || '', pay: ['transferencia', 'deuna', 'link'].includes(c.pay) ? c.pay : 'deuna', cashWith: '' };
   step = 1; errs = {}; done = null;
   root = $('#checkout-root');
   root.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="Tu pedido">
@@ -78,12 +78,12 @@ function paint() {
   } else {
     const opt = (id, t, s) => `<button type="button" class="pay" role="radio" aria-checked="${f.pay === id}" data-pay="${id}"><i></i><span><b>${t}</b><small>${s}</small></span></button>`;
     body.innerHTML = `<div class="card"><h3>Cómo pagas</h3><div style="display:flex;flex-direction:column;gap:8px" role="radiogroup" aria-label="Método de pago">
-      ${opt('efectivo', 'Efectivo contra entrega', 'Paga al recibir tu pedido')}
       ${opt('transferencia', 'Transferencia', 'Te enviamos los datos por WhatsApp')}
-      ${opt('deuna', 'De Una', 'Paga escaneando el QR desde tu app')}</div>
-      ${f.pay === 'efectivo' ? `<label class="f" style="margin-top:10px">¿Con cuánto pagas? (opcional)<input class="in" name="cashWith" inputmode="decimal" placeholder="Ej. 20" value="${esc(f.cashWith)}"></label>` : ''}
-      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}. Envía el comprobante por WhatsApp.</p>` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
-      ${f.pay === 'deuna' ? deunaHtml() : ''}</div>
+      ${opt('deuna', 'De Una (QR)', 'Paga escaneando el QR desde tu app')}
+      ${opt('link', 'Tarjeta de crédito', 'Pide aquí tu link de pago')}</div>
+      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}${cfg.bank.correo ? `<br>${esc(cfg.bank.correo)}` : ''}<br>Envía el comprobante por WhatsApp.</p>` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
+      ${f.pay === 'deuna' ? deunaHtml() : ''}
+      ${f.pay === 'link' ? `<p class="note">Envía tu pedido y te mandamos por WhatsApp un <b>link de pago seguro</b> para que pagues con tu tarjeta de crédito.</p>` : ''}</div>
       <div class="card"><h3>Tu pedido</h3>${linesHtml(S.lines(), false)}</div>
       ${totalsHtml()}
       <div class="card"><div class="tot" style="color:var(--tx)"><span>${f.mode === 'entrega' ? 'Entrega' : 'Retiro'}</span><span style="text-align:right">${f.mode === 'entrega' ? esc(S.store.cfg.zones.find(z => z.id === f.zone)?.name || '') : 'En local'}</span></div><div class="tot"><span>${esc(f.name)}</span><span>${esc(f.phone)}</span></div></div>

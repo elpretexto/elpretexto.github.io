@@ -100,10 +100,10 @@
   }
  ],
  "bank": {
-  "banco": "Banco DEMO",
+  "banco": "Banco Pichincha",
   "tipo": "Cuenta de ahorros",
-  "numero": "0000000000",
-  "titular": "El Pretexto (demo)"
+  "numero": "2210865920",
+  "titular": "Liliana Moreira"
  },
- "deuna": { "nombre": "", "qr": "", "link": "" }
+ "deuna": { "nombre": "Andrea Liliana", "qr": "img/deuna-qr.png", "link": "" }
 }
