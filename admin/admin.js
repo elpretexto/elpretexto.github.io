@@ -51,10 +51,26 @@ const tabsFor = () => role === 'dueno'
   ? [['resultados', 'Resultados'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['club', 'Club'], ['config', 'Configuración'], ['equipo', 'Equipo']]
   : [['pedidos', 'Pedidos'], ['productos', 'Productos'], ['club', 'Club']];
 
+// Acepta "2,5", "2.5", "$2,50", "1.250,75"… y devuelve un número con 2 decimales.
+const num = v => {
+  let t = String(v ?? '').replace(/[^\d.,]/g, '');
+  const lc = t.lastIndexOf(','), ld = t.lastIndexOf('.'), sep = Math.max(lc, ld);
+  if (sep < 0) return Math.max(0, +t || 0);
+  const x = Math.round((parseFloat(t.slice(0, sep).replace(/[.,]/g, '') + '.' + t.slice(sep + 1).replace(/[.,]/g, '')) || 0) * 100) / 100;
+  return Math.max(0, x);
+};
+const TABICO = {
+  resultados: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  pedidos: '<path d="M6 2l-2 4v14a2 2 0 002 2h12a2 2 0 002-2V6l-2-4zM4 6h16M16 10a4 4 0 01-8 0"/>',
+  productos: '<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+  club: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+  equipo: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>'
+};
 function shell(me) {
   const ts = tabsFor(); tab = ts[0][0];
   root.innerHTML = `<header class="a-head"><div class="a-top"><img src="../icons/logo-160.png" alt=""><b>Panel</b><span class="role">${esc(me.nombre)} · ${role === 'dueno' ? 'Dueño' : 'Despachador'}</span><button class="out" type="button" id="out">Salir</button></div>
-    <nav class="tabs" role="tablist">${ts.map(([id, l]) => `<button class="tab" role="tab" data-tab="${id}" aria-selected="${id === tab}">${l}${id === 'pedidos' ? '<span class="cnt" id="cnt" hidden></span>' : ''}</button>`).join('')}</nav></header><main id="view"></main>`;
+    <nav class="tabs" role="tablist">${ts.map(([id, l]) => `<button class="tab" role="tab" data-tab="${id}" aria-selected="${id === tab}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABICO[id] || ''}</svg><span>${l}</span>${id === 'pedidos' ? '<span class="cnt" id="cnt" hidden></span>' : ''}</button>`).join('')}</nav></header><main id="view"></main>`;
   $('#out').onclick = logout;
   root.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.dataset.tab; root.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); view(); });
   view();
@@ -102,7 +118,7 @@ function pedidos(v) {
   setTimeout(() => fresh.clear(), 2600);
 }
 function card(o) {
-  const pay = { efectivo: 'Efectivo', transferencia: 'Transferencia', link: 'Link de pago' }[o.pay], nx = NEXT[o.status];
+  const pay = { efectivo: 'Efectivo', transferencia: 'Transferencia', deuna: 'De Una (QR)', link: 'Link de pago' }[o.pay], nx = NEXT[o.status];
   return `<article class="oc${fresh.has(o.id) ? ' fresh' : ''}" style="--c:${STAT_COL[o.status]}"><div class="hd"><b>#${esc(o.id)}</b><span class="tg" style="color:${STAT_COL[o.status]}">${o.status}</span><small>${ago(o.ts)}</small></div>
     <div class="it">${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(' · ')}</div>
     <div class="meta"><b>${money(o.total)}</b><span>${esc(o.name)} · <a href="https://wa.me/${esc(o.phone)}" target="_blank" rel="noopener" style="color:var(--bone)">${esc(o.phone)}</a></span>
@@ -129,7 +145,7 @@ async function productos(v) {
     c.addEventListener('change', async e => {
       const k = e.target.dataset.k; if (!k) return;
       let val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      if (k === 'price') val = Math.max(0, parseFloat(val) || 0);
+      if (k === 'price') { val = num(val); e.target.value = val.toFixed(2); }
       if (k === 'stock') val = val === '' ? null : Math.max(0, parseInt(val, 10) || 0);
       const prev = { ...p }; p[k] = val;
       try {
@@ -149,7 +165,7 @@ function pcard(p, own, cats) {
   const dis = own ? '' : ' disabled', out = p.soldOut || (p.stock != null && p.stock <= 0);
   return `<div class="pr-card${out ? ' out' : ''}" data-id="${esc(p.id)}">
     <label class="f w">Nombre<input class="in nm" data-k="name" value="${esc(p.name)}"${dis}></label>
-    <label class="f">Precio ($)<input class="in" data-k="price" type="number" step="0.05" min="0" inputmode="decimal" value="${p.price}"${dis}></label>
+    <label class="f">Precio ($)<input class="in" data-k="price" data-num="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${(+p.price).toFixed(2)}"${dis}></label>
     <label class="f">Stock<input class="in" data-k="stock" type="number" min="0" inputmode="numeric" value="${p.stock ?? ''}" placeholder="sin control"></label>
     <label class="f">Categoría<select class="in" data-k="cat"${dis}>${cats.map(c => `<option value="${esc(c.id)}"${c.id === p.cat ? ' selected' : ''}>${esc(c.name.split(' (')[0])}</option>`).join('')}</select></label>
     <label class="f w">Foto (archivo en la carpeta img/)<input class="in" data-k="img" placeholder="img/${esc(p.id)}.jpg" value="${esc(p.img || '')}"${dis}></label>
@@ -170,19 +186,23 @@ async function config(v) {
       <label class="sw"><input type="checkbox" data-k="venderCigarrillos" ${c.venderCigarrillos ? 'checked' : ''}><i></i>Vender cigarrillos (solo como agregado en el checkout)</label>
       <label class="sw"><input type="checkbox" data-k="realImages" ${c.realImages ? 'checked' : ''}><i></i>Usar fotos reales de producto (carpeta img/)</label></div>
     <div class="card"><h3>Pedidos</h3>
-      <label class="f">Pedido mínimo ($)<input class="in" data-k="minOrder" type="number" step="0.5" min="0" inputmode="decimal" value="${c.minOrder}"></label>
+      <label class="f">Pedido mínimo ($)<input class="in" data-k="minOrder" data-num="1" type="text" inputmode="decimal" autocomplete="off" value="${(+c.minOrder).toFixed(2)}"></label>
       <label class="f" style="margin-top:8px">Número de WhatsApp (593 + 9 dígitos, sin +)<input class="in" data-k="whatsapp" inputmode="tel" value="${esc(c.whatsapp)}"></label>
       <div class="row2" style="margin-top:8px"><label class="f">Entrega (min)<input class="in" data-k="etaMin" type="number" min="5" value="${c.etaMin}"></label><label class="f">Retiro (min)<input class="in" data-k="pickupMin" type="number" min="5" value="${c.pickupMin || 15}"></label></div></div>
     <div class="card"><h3>Horario de venta por día</h3><p class="note" style="margin:0 0 8px">Si cierra es menor que abre, pasa de medianoche (10:00–02:00). Hora de Ecuador.</p>
       ${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = c.hours[d]; return `<div class="hrs"><b>${DIAS[d]}</b><input class="in" type="time" data-k="hours.${d}.open" value="${h.open}" aria-label="Abre ${DIAS[d]}"><input class="in" type="time" data-k="hours.${d}.close" value="${h.close}" aria-label="Cierra ${DIAS[d]}"><label class="sw"><input type="checkbox" data-k="hours.${d}.closed" ${h.closed ? 'checked' : ''}><i></i>Cerrado</label></div>`; }).join('')}</div>
-    <div class="card"><h3>Zonas y costo de envío</h3><div id="zones">${c.zones.map((z, i) => `<div class="zrow"><input class="in" data-k="zones.${i}.name" value="${esc(z.name)}" aria-label="Zona"><input class="in" type="number" step="0.25" min="0" inputmode="decimal" data-k="zones.${i}.cost" value="${z.cost}" aria-label="Costo"><button class="x" data-delz="${i}" type="button" aria-label="Eliminar zona" style="border-radius:12px;border:1px solid var(--line)">${icon('close', 18)}</button></div>`).join('')}</div>
+    <div class="card"><h3>Zonas y costo de envío</h3><div id="zones">${c.zones.map((z, i) => `<div class="zrow"><input class="in" data-k="zones.${i}.name" value="${esc(z.name)}" aria-label="Zona"><input class="in" type="text" inputmode="decimal" autocomplete="off" data-num="1" data-k="zones.${i}.cost" value="${(+z.cost).toFixed(2)}" aria-label="Costo"><button class="x" data-delz="${i}" type="button" aria-label="Eliminar zona" style="border-radius:12px;border:1px solid var(--line)">${icon('close', 18)}</button></div>`).join('')}</div>
       <button class="btn ghost" id="addz" type="button" style="height:44px;font-size:14px">+ Agregar zona</button></div>
-    <div class="card wide"><h3>Pago por transferencia y link de pago</h3><p class="note" style="margin:0 0 8px">Si dejas vacío el número de cuenta, la tienda dice que enviarás los datos por WhatsApp.</p>
+    <div class="card wide"><h3>Pago por transferencia y De Una</h3><p class="note" style="margin:0 0 8px">Si dejas vacío el número de cuenta, la tienda dice que enviarás los datos por WhatsApp.</p>
       <div class="row2"><label class="f">Banco<input class="in" data-k="bank.banco" value="${esc(c.bank?.banco || '')}"></label><label class="f">Tipo de cuenta<input class="in" data-k="bank.tipo" value="${esc(c.bank?.tipo || '')}"></label>
-      <label class="f">Número de cuenta<input class="in" data-k="bank.numero" inputmode="numeric" value="${esc(c.bank?.numero || '')}"></label><label class="f">Titular<input class="in" data-k="bank.titular" value="${esc(c.bank?.titular || '')}"></label></div></div></div>`;
+      <label class="f">Número de cuenta<input class="in" data-k="bank.numero" inputmode="numeric" value="${esc(c.bank?.numero || '')}"></label><label class="f">Titular<input class="in" data-k="bank.titular" value="${esc(c.bank?.titular || '')}"></label></div>
+      <h3 style="margin-top:14px">De Una (pago con QR)</h3><p class="note" style="margin:0 0 8px">Sube la imagen del QR de tu negocio a la carpeta <b>img/</b> y escribe aquí su nombre de archivo (ej. img/deuna-qr.png). Si lo dejas vacío, el cliente recibe el QR por WhatsApp.</p>
+      <div class="row2"><label class="f">Nombre del negocio en De Una<input class="in" data-k="deuna.nombre" value="${esc(c.deuna?.nombre || '')}"></label><label class="f">Imagen del QR<input class="in" data-k="deuna.qr" placeholder="img/deuna-qr.png" value="${esc(c.deuna?.qr || '')}"></label></div>
+      <label class="f" style="margin-top:8px">Link de pago De Una (opcional)<input class="in" data-k="deuna.link" inputmode="url" placeholder="https://…" value="${esc(c.deuna?.link || '')}"></label></div></div>`;
   v.onchange = e => {
     const k = e.target.dataset.k; if (!k) return;
-    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? (parseFloat(e.target.value) || 0) : e.target.value;
+    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.dataset.num ? num(e.target.value) : e.target.type === 'number' ? (parseFloat(e.target.value) || 0) : e.target.value;
+    if (e.target.dataset.num) e.target.value = val.toFixed(2);
     const path = k.split('.'); let o = cfg; path.slice(0, -1).forEach(p => { o = o[p] = o[p] || {}; }); o[path.at(-1)] = val;
     save();
   };

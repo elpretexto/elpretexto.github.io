@@ -37,6 +37,7 @@ function linesHtml(lines, editable = true) {
     ${editable ? `<div class="step sm"><button type="button" data-act="sub" aria-label="Quitar uno de ${esc(l.p.short)}">${icon('minus', 18, 2.4)}</button><output>${l.q}</output><button type="button" data-act="add" aria-label="Agregar uno de ${esc(l.p.short)}">${icon('plus', 18, 2.4)}</button></div>` : `<span>×${l.q}</span>`}
     <div class="lp">${S.money(l.p.price * l.q)}</div></div>`).join('');
 }
+const deunaHtml = () => { const d = S.store.cfg.deuna || {}; return `<div class="note deuna">${d.qr ? `<img src="${esc(d.qr)}" alt="QR de De Una para pagar a ${esc(d.nombre || 'El Pretexto')}" width="220" height="220" style="display:block;margin:0 auto 10px;max-width:70%;height:auto;border-radius:14px;background:#fff;padding:8px">` : ''}Abre tu app <b>De Una</b>, escanea el QR${d.qr ? ' de arriba' : ' que te enviamos por WhatsApp al confirmar'} y paga <b>${S.money(total())}</b>${d.nombre ? ` a <b>${esc(d.nombre)}</b>` : ''}. Envía el comprobante por WhatsApp.${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir pago en De Una</a>` : ''}</div>`; };
 const totalsHtml = () => `<div class="card"><div class="tot"><span>Subtotal</span><span>${S.money(S.subtotal())}</span></div>
   <div class="tot"><span>${f.mode === 'entrega' ? 'Envío' : 'Retiro en local'}</span><span>${f.mode === 'entrega' ? S.money(fee()) : 'Gratis'}</span></div>
   <div class="tot big"><span>Total</span><span>${S.money(total())}</span></div></div>`;
@@ -79,10 +80,10 @@ function paint() {
     body.innerHTML = `<div class="card"><h3>Cómo pagas</h3><div style="display:flex;flex-direction:column;gap:8px" role="radiogroup" aria-label="Método de pago">
       ${opt('efectivo', 'Efectivo contra entrega', 'Paga al recibir tu pedido')}
       ${opt('transferencia', 'Transferencia', 'Te enviamos los datos por WhatsApp')}
-      ${opt('link', 'Link de pago', 'Pago con tarjeta desde un enlace')}</div>
+      ${opt('deuna', 'De Una', 'Paga escaneando el QR desde tu app')}</div>
       ${f.pay === 'efectivo' ? `<label class="f" style="margin-top:10px">¿Con cuánto pagas? (opcional)<input class="in" name="cashWith" inputmode="decimal" placeholder="Ej. 20" value="${esc(f.cashWith)}"></label>` : ''}
       ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}. Envía el comprobante por WhatsApp.</p>` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
-      ${f.pay === 'link' ? `<p class="note">Te enviamos el link de pago por WhatsApp al confirmar.</p>` : ''}</div>
+      ${f.pay === 'deuna' ? deunaHtml() : ''}</div>
       <div class="card"><h3>Tu pedido</h3>${linesHtml(S.lines(), false)}</div>
       ${totalsHtml()}
       <div class="card"><div class="tot" style="color:var(--tx)"><span>${f.mode === 'entrega' ? 'Entrega' : 'Retiro'}</span><span style="text-align:right">${f.mode === 'entrega' ? esc(S.store.cfg.zones.find(z => z.id === f.zone)?.name || '') : 'En local'}</span></div><div class="tot"><span>${esc(f.name)}</span><span>${esc(f.phone)}</span></div></div>

@@ -105,5 +105,5 @@
   "numero": "0000000000",
   "titular": "El Pretexto (demo)"
  },
- "payLink": "https://pago.ejemplo.ec/pretexto"
+ "deuna": { "nombre": "", "qr": "", "link": "" }
 }

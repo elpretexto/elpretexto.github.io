@@ -111,7 +111,7 @@ export function waLink(order) {
   L.push(`*TOTAL: ${money(order.total)}*`, '');
   if (order.mode === 'entrega') { L.push(`🛵 Entrega a domicilio — ${order.zone}`, `📍 ${order.address}${order.geo ? '\nhttps://maps.google.com/?q=' + order.geo : ''}`); }
   else L.push('🏪 Retiro en local');
-  L.push(`👤 ${order.name} · ${order.phone}`, `💳 Pago: ${{ efectivo: 'Efectivo contra entrega', transferencia: 'Transferencia', link: 'Link de pago' }[order.pay]}${order.cashWith ? ' (paga con ' + money(order.cashWith) + ')' : ''}`, '🔞 Mayor de 18 años · cédula en la entrega');
+  L.push(`👤 ${order.name} · ${order.phone}`, `💳 Pago: ${{ efectivo: 'Efectivo contra entrega', transferencia: 'Transferencia', deuna: 'De Una (QR)', link: 'Link de pago' }[order.pay]}${order.cashWith ? ' (paga con ' + money(order.cashWith) + ')' : ''}`, '🔞 Mayor de 18 años · cédula en la entrega');
   return `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(L.join('\n'))}`;
 }
 export function followLink(order) {
