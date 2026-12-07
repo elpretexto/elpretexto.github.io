@@ -83,7 +83,10 @@ function paint() {
       ${opt('transferencia', 'Transferencia', 'Te enviamos los datos por WhatsApp')}
       ${opt('deuna', 'De Una (QR)', 'Paga escaneando el QR desde tu app')}
       ${opt('link', 'Tarjeta de crédito', 'Pide aquí tu link de pago')}</div>
-      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<p class="note"><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)} ${esc(cfg.bank.numero)}<br>${esc(cfg.bank.titular)}${cfg.bank.correo ? `<br>${esc(cfg.bank.correo)}` : ''}<br>Envía el comprobante por WhatsApp.</p>${bankQr()}` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
+      ${f.pay === 'transferencia' ? (cfg.bank && /[1-9]/.test(cfg.bank.numero || '') ? `<div class="bank"><div class="bk"><small>Banco</small><b>${esc(cfg.bank.banco)}</b> · ${esc(cfg.bank.tipo)}</div>
+        <div class="bk acc"><div><small>Número de cuenta</small><b class="num">${esc(cfg.bank.numero)}</b></div><button type="button" class="cpy" data-copy="${esc(cfg.bank.numero)}">Copiar</button></div>
+        <div class="bk"><small>Titular</small><b>${esc(cfg.bank.titular)}</b>${cfg.bank.correo ? `<br><span>${esc(cfg.bank.correo)}</span>` : ''}</div>
+        <p class="bkn">Envía el comprobante por WhatsApp.</p></div>${bankQr()}` : `<p class="note">Te enviamos los datos de transferencia por WhatsApp al confirmar. Envía el comprobante por ahí.</p>`) : ''}
       ${f.pay === 'deuna' ? deunaHtml() : ''}
       ${f.pay === 'link' ? `<p class="note">Envía tu pedido y te mandamos por WhatsApp un <b>link de pago seguro</b> para que pagues con tu tarjeta de crédito.</p>` : ''}</div>
       <div class="card"><h3>Tu pedido</h3>${linesHtml(S.lines(), false)}</div>
@@ -102,10 +105,16 @@ function onInput(e) {
 }
 function refreshTotals() { const y = $('#p-body').scrollTop; paint(); $('#p-body').scrollTop = y; }
 
+function copyText(t, btn) {
+  const ok = () => { vibrate(8); const o = btn.textContent; btn.textContent = '¡Copiado!'; btn.classList.add('ok'); toast('Número de cuenta copiado'); setTimeout(() => { btn.textContent = o; btn.classList.remove('ok'); }, 1600); };
+  const fb = () => { const i = document.createElement('input'); i.value = t; i.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(i); i.select(); i.setSelectionRange(0, 99); try { document.execCommand('copy'); ok(); } catch { toast('Mantén presionado el número para copiarlo'); } i.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+}
 function onClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.mode) { f.mode = b.dataset.mode; refreshTotals(); return; }
   if (b.dataset.pay) { f.pay = b.dataset.pay; refreshTotals(); return; }
+  if (b.dataset.copy) { copyText(b.dataset.copy, b); return; }
   if (b.dataset.act === 'geo') return geo(b);
   const row = b.closest('.line');
   if (row && b.dataset.act) { S.add(row.dataset.id, b.dataset.act === 'add' ? 1 : -1); vibrate(8); tick(b.dataset.act === 'add' ? 880 : 520); errs = {}; refreshTotals(); }

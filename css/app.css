@@ -198,3 +198,13 @@ details.cig[open] summary::after{content:"−"}
 .qrtag{background:var(--qc,#888);color:#fff;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px}
 .qrbox img{display:block;margin:12px auto 0;width:min(62%,220px);height:auto;border-radius:14px;background:#fff;padding:6px}
 .qrbox p{margin:10px 12px 12px;font-size:13px;color:var(--tx2);line-height:1.4}
+
+.bank{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);padding:4px 12px}
+.bank .bk{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bank .bk small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin-bottom:2px}
+.bank .bk span{color:var(--tx2);font-size:13px}
+.bank .acc{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bank .num{font-size:20px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.bank .cpy{flex:none;height:42px;padding:0 16px;border-radius:21px;background:var(--red);color:#fff;font-weight:800;font-size:14px}
+.bank .cpy.ok{background:#1f9d5a}
+.bank .bkn{margin:0;padding:9px 0;font-size:13px;color:var(--tx2)}
