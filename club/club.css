@@ -226,3 +226,23 @@ svg{display:block;max-width:100%}
 .jm1{left:calc(50% - 112px)}.jm2{left:calc(50% + 2px)}
 .jhero{border-bottom:0}.jhero::after{height:8px}
 @media (max-width:360px){.jm{height:138px}.jm1{left:calc(50% - 104px)}}
+
+/* ---- Juego v2: controles pegados al lienzo ---- */
+.gm{--cw:max(220px,min(calc(100vw - 24px),456px,calc((100dvh - 240px) * .8125)));justify-content:flex-start}
+.gm-main{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0}
+.gm-stage{margin-top:0;width:auto}
+.gm-stage canvas{aspect-ratio:520/640;width:var(--cw)}
+.gm-pad{width:var(--cw);display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;height:auto;margin:0}
+.gm-pad button{height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font:400 14px var(--fd);letter-spacing:.04em;background:var(--bone);touch-action:none}
+.gm-pad button svg{filter:drop-shadow(0 2px 0 rgba(10,10,12,.25))}
+.gm-pad button.shoot{background:#fff;color:var(--p)}
+.gm-pad button.jump{background:var(--p);color:#fff;text-shadow:0 2px 0 var(--ink)}
+.gm-pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.gm-hint{margin:0;font-size:12px;opacity:.65}
+.gm-ov{position:absolute;inset:0;top:0;bottom:0;left:0;right:0;width:var(--cw);margin:0 auto;z-index:2}
+.gm-ov .lg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.gm-ov .lg li{display:flex;align-items:center;gap:7px;background:#F6F1EE;border:2.5px solid var(--ink);border-radius:12px;padding:5px 7px}
+.gm-ov .lg i{flex:none;width:34px;height:34px;display:grid;place-items:center}.gm-ov .lg img{max-width:100%;max-height:100%}
+.gm-ov .lg span{font-size:11px;line-height:1.15;color:#4b4547;font-weight:700}.gm-ov .lg b{display:block;font-size:12px;color:var(--ink)}
+.gm-main:has(.gm-ov:not([hidden])) .gm-hint{visibility:hidden}
+@media (max-height:700px){.gm-pad button{height:68px}.gm-pad button svg{width:22px;height:22px}.gm-ov .lg{display:none}}

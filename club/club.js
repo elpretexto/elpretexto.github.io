@@ -159,13 +159,13 @@ function openGame(real) {
   playing = true; clearInterval(tick);
   const root = $('#gm-root');
   root.innerHTML = `<div class="gm" role="dialog" aria-modal="true" aria-label="Corre, Pretexto"><div class="gm-top"><button class="gm-x" id="gx" type="button" aria-label="Cerrar">✕</button><b id="gl"></b><span style="width:44px"></span></div>
-    <div class="gm-stage"><canvas id="gc"></canvas></div>
-    <div class="gm-pad"><button id="gd" type="button">AGACHAR</button><button class="jump" id="gj" type="button">SALTAR</button></div>
-    <div class="gm-hint">Toca o mantén SALTAR: más tiempo, más alto (las paredes pides salto largo). Agáchate bajo las tapas voladoras.</div><div class="gm-ov" id="ov"></div></div>`;
+    <div class="gm-main"><div class="gm-stage"><canvas id="gc"></canvas></div>
+    <div class="gm-pad"><button id="gd" type="button"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/><path d="M5 17h14"/></svg><span>AGACHAR</span></button><button class="shoot" id="gs" type="button"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="4" fill="currentColor"/><path d="M15 12h6M18 9l3 3-3 3"/></svg><span>DISPARAR</span></button><button class="jump" id="gj" type="button"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/><path d="M5 7h14"/></svg><span>SALTAR</span></button></div>
+    <div class="gm-hint">Usa los 3 botones de abajo · el tiro se recarga solo</div><div class="gm-ov" id="ov"></div></div></div>`;
   let pid = null, game = null, bestNow = (est.top.find(t => t.apodo === lsGet('pz_apodo')) || {}).puntaje || 0, isReal = real;
   game = createGame($('#gc'), { best: bestNow, onEnd });
   const bind = (id, kind) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); game.press(kind, true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => game.press(kind, false))); };
-  bind('#gj', 'jump'); bind('#gd', 'duck');
+  bind('#gj', 'jump'); bind('#gd', 'duck'); bind('#gs', 'shoot');
   $('#gx').onclick = close;
   function close() { game.destroy(); root.innerHTML = ''; playing = false; render(); load(); }
   const left = () => Math.max(0, est.intentos.max - est.intentos.usados);
@@ -173,7 +173,8 @@ function openGame(real) {
     const ov = $('#ov'); $('#gl').textContent = isReal ? `Intentos restantes: ${left()}` : 'Modo práctica';
     const reason = !est.activo ? 'El juego está en pausa.' : !est.abierto ? `El juego está cerrado. Abre a las ${est.abre}.` : left() <= 0 ? 'Ya usaste tus intentos de hoy.' : '';
     if (isReal && reason) { isReal = false; }
-    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-jarra.webp" alt="" width="120"></span><h3>Corre, Pretexto</h3><p class="rs-n">${isReal ? 'Esquiva todo lo que puedas. Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
+    ov.innerHTML = `<span class="gm-m mc"><img src="../img/club/mascota-jarra.webp" alt="" width="120"></span><h3>Corre, Pretexto</h3><p class="rs-n">${isReal ? 'Cuenta tu mejor carrera del día.' : (reason ? reason + ' Puedes practicar sin puntos.' : 'Práctica: no cuenta para el marcador.')}</p>
+      <ul class="lg"><li><i><img src="../img/club/obs-tapa.webp" alt=""></i><span><b>Tapa voladora</b>Agáchate o dispara</span></li><li><i><img src="../img/club/obs-caja.webp" alt=""></i><span><b>Cajas y hielo</b>Salta o dispara</span></li><li><i><img src="../img/club/obs-limon.webp" alt=""></i><span><b>Limón volador</b>Dispara</span></li><li><i><img src="../img/club/obs-pina.webp" alt=""></i><span><b>Piña gigante</b>2 disparos</span></li></ul>
       ${isReal ? `<input id="ap" maxlength="14" placeholder="Tu apodo" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '')}" aria-label="Tu apodo">` : ''}
       <div class="gbtn"><button class="go" id="st" type="button">${isReal ? 'Empezar' : 'Practicar'}</button></div><p id="er" style="color:var(--red-hi)"></p>`;
     ov.hidden = false; game.idle();
