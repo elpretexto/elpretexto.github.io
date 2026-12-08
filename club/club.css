@@ -275,3 +275,15 @@ svg{display:block;max-width:100%}
 .g-cta{width:100%;max-width:340px;font-size:clamp(17px,5.4vw,21px)!important;padding-left:8px!important;padding-right:8px!important;white-space:nowrap}
 .lk-i{height:70px;overflow:hidden;width:100%}.lk-i img{height:70px;width:auto;max-width:100%;object-fit:contain}
 .lk-i{position:relative;z-index:0}.lk b{position:relative;z-index:1}
+
+/* ---- Descuento relámpago e instalación ---- */
+.rayos{position:relative;margin:0 0 18px;padding:26px 14px 12px;border-radius:22px;border:4px solid var(--ink);background:linear-gradient(135deg,#FFD23F,#FFB300);color:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.rayos .rib{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap}
+.ray{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px}
+.ray b{display:block;font:400 18px/1.05 var(--fd);color:var(--p);text-transform:uppercase}.ray small{display:block;font-size:12px;font-weight:700;color:#4b4547;margin-top:2px}.ray .ray-h{color:#8a817d}
+.ray-t{flex:none;background:var(--ink);color:#FFD23F;border-radius:12px;padding:8px 10px;font:400 20px var(--fd);font-variant-numeric:tabular-nums}
+.inst{margin:0 0 18px;padding:14px;border-radius:22px;border:4px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--p);text-align:center}
+.inst-h{display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:10px}.inst-h img{border-radius:14px;border:3px solid var(--ink)}
+.inst-h b{display:block;font:400 18px/1.05 var(--fd);color:var(--p);text-transform:uppercase}.inst-h small{display:block;font-size:13px;font-weight:700;color:#4b4547;margin-top:3px}
+.inst-s{margin:0 0 6px;padding:0 0 0 22px;text-align:left;font-size:14px;font-weight:700;display:grid;gap:4px}
+.inst .linkbtn{color:#6b6264}

@@ -50,7 +50,7 @@ function render() {
     main.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { const f = $('#rf'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.tel.focus({ preventScroll: true }), 500); });
     bindForm(); return;
   }
-  main.innerHTML = `
+  main.innerHTML = `${installHtml()}${rayosHtml()}
     <section class="hero">
       ${fl(A.squiggle('#fff', 'width="86"'), 'left:46%;top:-4px;--r:-8deg;--dl:.3s')}${fl(A.bolt('#fff', 'width="38"'), 'right:6%;top:2px;--r:14deg;--dl:1s')}${fl(A.worm('#0A0A0C', 'width="34"'), 'left:2%;top:176px;--r:10deg;--dl:.6s')}
       ${fl(A.spark('#fff', 'width="22"'), 'left:40%;top:150px;--dl:.2s', 'tw')}${fl(A.spark('#fff', 'width="16"'), 'right:44%;top:60px;--dl:1.1s', 'tw')}${fl(A.spark('#E2CFC8', 'width="14"'), 'left:8%;top:120px;--dl:.7s', 'tw')}
@@ -75,7 +75,7 @@ function render() {
     ${cardHtml()}`;
   const p = $('#play'); if (p) p.onclick = () => openGame(true);
   const pr = $('#prac'); if (pr) pr.onclick = () => openGame(false);
-  bindPremio(); bindCard();
+  bindPremio(); bindCard(); bindInstall(); bindRayos();
 }
 
 // ---------- Premio ganado ----------
@@ -112,6 +112,37 @@ function lockedHtml() {
   const t = (img, h, p) => `<button class="lk" data-join type="button"><span class="lk-i"><img src="../img/club/${img}.webp" alt=""></span><b>${h}</b><small>${p}</small><span class="lk-c">${lockI} Solo socios</span></button>`;
   return `<section class="stk lock"><div class="rib">LO QUE TE ESPERA</div>
     <div class="lk-g">${t('obs-limon', 'Juega y gana', 'Corre, esquiva y dispara. Cada día hay un campeón.')}${t('mascota-botella', 'Premios al instante', `Hoy: <b>${esc(est.premio)}</b>`)}${t('obs-chile', 'Descuentos relámpago', 'Ofertas que duran poco, solo para socios.')}${t('mascota-coctelera', 'Regalo de cumpleaños', esc(est.regalo_cumple))}</div></section>`;
+}
+
+
+// ---------- Descuentos relámpago (solo socios) ----------
+const rt = { t: null };
+function rayosHtml() {
+  const l = (est.relampagos || []).filter(r => new Date(r.hasta) > Date.now()); if (!l.length) return '';
+  return `<section class="rayos"><div class="rib">⚡ DESCUENTO RELÁMPAGO</div>${l.map(r => `<div class="ray"><div><b>${esc(r.titulo)}</b>${r.detalle ? `<small>${esc(r.detalle)}</small>` : ''}<small class="ray-h">Muestra tu QR en el local</small></div><span class="ray-t" data-hasta="${esc(r.hasta)}">--:--</span></div>`).join('')}</section>`;
+}
+function bindRayos() {
+  clearInterval(rt.t); const els = [...main.querySelectorAll('[data-hasta]')]; if (!els.length) return;
+  const f = () => { let gone = false; els.forEach(e => { const sec = Math.round((new Date(e.dataset.hasta) - Date.now()) / 1000); if (sec <= 0) { gone = true; return; } const h = Math.floor(sec / 3600); e.textContent = h ? `${h}h ${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}m` : mm(sec); }); if (gone) { clearInterval(rt.t); load(); } };
+  f(); rt.t = setInterval(f, 1000);
+}
+
+// ---------- Instalar la app (para no volver a entrar) ----------
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (card) render(); });
+addEventListener('appinstalled', () => { deferred = null; lsSet('pz_installed', '1'); if (card) render(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installHtml() {
+  if (!card || standalone() || lsGet('pz_installed') || Date.now() < +(lsGet('pz_inst_no') || 0)) return '';
+  const body = deferred ? '<button class="chunk" id="inst" type="button">Instalar la app</button>'
+    : isIOS() ? '<ol class="inst-s"><li>Toca <b>Compartir</b> <span aria-hidden="true">⬆️</span> en Safari</li><li>Elige <b>Añadir a pantalla de inicio</b></li></ol>'
+    : '<ol class="inst-s"><li>Abre el menú <b>⋮</b> del navegador</li><li>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b></li></ol>';
+  return `<section class="inst"><div class="inst-h"><img src="../icons/logo-160.png" alt="" width="52" height="52"><div><b>Instala la app de El Pretexto</b><small>Así tu tarjeta y tu sesión quedan guardadas y no vuelves a entrar.</small></div></div>${body}<button class="linkbtn" id="instno" type="button">Ahora no</button></section>`;
+}
+function bindInstall() {
+  const b = $('#inst'); if (b) b.onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch { /* nada */ } deferred = null; render(); };
+  const n = $('#instno'); if (n) n.onclick = () => { lsSet('pz_inst_no', String(Date.now() + 3 * 864e5)); render(); };
 }
 
 // ---------- Registro y tarjeta ----------

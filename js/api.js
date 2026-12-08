@@ -50,6 +50,8 @@ export const api = {
   premioRevelar: (disp, token) => call('premio_revelar', { p_dispositivo: disp, p_token: token || null }, 8000),
   clubPanel: () => call('club_panel'),
   clubValidar: codigo => call('club_validar', { p_codigo: codigo }),
+  relampagoCrear: (t, d, m) => call('relampago_crear', { p_titulo: t, p_detalle: d || null, p_minutos: m }),
+  relampagoTerminar: id => call('relampago_terminar', { p_id: id }),
   clubCanjear: (tipo, id) => call('club_canjear', { p_tipo: tipo, p_id: id }),
   juegoAjustesGuardar: d => call('juego_ajustes_guardar', { p_d: d })
 };
