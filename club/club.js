@@ -2,6 +2,7 @@ import { api } from '../js/api.js';
 import { $, esc, toast } from '../js/ui.js';
 import { createGame } from './game.js';
 import * as A from './art.js';
+import { initSession, ageTtl } from '../js/session.js';
 import qrcode from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -11,8 +12,9 @@ const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toStr
 const SITE = 'https://elpretexto.github.io/';
 
 // La tienda ya pidió mayoría de edad; si no la dio, volver al inicio.
-try { const a = JSON.parse(lsGet('pz_age') || 'null'); if (!a || !a.ok || Date.now() - a.ts > 864e5) location.replace('../'); } catch { location.replace('../'); }
+try { const a = JSON.parse(lsGet('pz_age') || 'null'); if (!a || !a.ok || Date.now() - a.ts > ageTtl()) location.replace('../'); } catch { location.replace('../'); }
 
+initSession('../');
 let dev = lsGet('pz_dev'); if (!dev || dev.length < 8) { dev = rid(); lsSet('pz_dev', dev); }
 const h = new URLSearchParams(location.hash.slice(1)).get('t'); if (h && /^[0-9a-f]{32}$/.test(h)) { lsSet('pz_club', h); history.replaceState(null, '', location.pathname); }
 let token = lsGet('pz_club'), est = null, card = null, offline = false, playing = false, tick = null;
@@ -39,6 +41,15 @@ function render() {
   if (!est) { main.innerHTML = `<p class="c-load">${offline ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : 'Cargando…'}</p>${offline ? '<button class="chunk alt" id="rt" type="button">Reintentar</button>' : ''}`; const r = $('#rt'); if (r) r.onclick = load; return; }
   const left = Math.max(0, est.intentos.max - est.intentos.usados), me = lsGet('pz_apodo') || (est.socio && est.socio.apodo) || '';
   const open = est.activo && est.abierto;
+  if (!card) {
+    main.innerHTML = `${gateHtml()}${formHtml()}${lockedHtml()}
+    <section class="stk board"><div class="rib">MARCADOR DE HOY</div>
+      ${est.top.length ? `<ol class="lb">${est.top.slice(0, 3).map((t, i) => `<li class="r${i}"><span class="pos">${i === 0 ? A.crown() : i + 1}</span><span class="nm">${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="m">${t.puntaje} m</span></li>`).join('')}</ol>` : `<div class="lb-empty"><img class="mc" src="../img/club/mascota-coctelera.webp" alt="" width="130" height="137"><b style="font:400 22px var(--fd)">¡Sé el primero!</b><span class="c-note">Todavía nadie ha jugado hoy.</span></div>`}
+      <p class="c-note">Solo los socios del Club juegan y aparecen aquí.</p>
+      <button class="chunk" data-join type="button">Unirme gratis</button></section>`;
+    main.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { const f = $('#rf'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.tel.focus({ preventScroll: true }), 500); });
+    bindForm(); return;
+  }
   main.innerHTML = `
     <section class="hero">
       ${fl(A.squiggle('#fff', 'width="86"'), 'left:46%;top:-4px;--r:-8deg;--dl:.3s')}${fl(A.bolt('#fff', 'width="38"'), 'right:6%;top:2px;--r:14deg;--dl:1s')}${fl(A.worm('#0A0A0C', 'width="34"'), 'left:2%;top:176px;--r:10deg;--dl:.6s')}
@@ -61,10 +72,10 @@ function render() {
       ${est.top.length ? `<ol class="lb">${est.top.map((t, i) => `<li class="r${i}${me && t.apodo === me ? ' me' : ''}"><span class="pos">${i === 0 ? A.crown() : i + 1}</span><span class="nm">${esc(t.apodo || 'Anónimo')}${t.club ? ' ⭐' : ''}</span><span class="m">${t.puntaje} m</span></li>`).join('')}</ol>`
       : `<div class="lb-empty"><img class="mc" src="../img/club/mascota-coctelera.webp" alt="" width="130" height="137"><b style="font:400 22px var(--fd)">¡Sé el primero!</b><span class="c-note">Todavía nadie ha jugado hoy.</span></div>`}
       <p class="c-note">Se actualiza solo · ⭐ socio del Club</p></section>
-    ${card ? cardHtml() : formHtml()}`;
+    ${cardHtml()}`;
   const p = $('#play'); if (p) p.onclick = () => openGame(true);
   const pr = $('#prac'); if (pr) pr.onclick = () => openGame(false);
-  bindPremio(); card ? bindCard() : bindForm();
+  bindPremio(); bindCard();
 }
 
 // ---------- Premio ganado ----------
@@ -83,20 +94,37 @@ function bindPremio() {
   if (p && p.revelado && !p.club && p.vence && cd) { const t = () => { const s = Math.round((new Date(p.vence) - Date.now()) / 1000); if (s <= 0) { cd.textContent = 'Vencido'; clearInterval(tick); load(); } else cd.textContent = 'Vence en ' + mm(s); }; t(); tick = setInterval(t, 1000); }
 }
 
+
+// ---------- Pantalla para quien aún no es socio ----------
+function gateHtml() {
+  return `<section class="gate">
+    ${fl(A.bolt('#fff', 'width="34"'), 'right:8%;top:10px;--r:14deg;--dl:.5s')}${fl(A.squiggle('#fff', 'width="70"'), 'left:6%;top:6px;--r:-8deg;--dl:.2s')}${fl(A.spark('#fff', 'width="20"'), 'left:44%;top:210px;--dl:.9s', 'tw')}
+    <span class="g-kick">Club Pretexto · 100% gratis</span>
+    <h1 class="g-t">Entra al club y <span>desbloquea todo</span></h1>
+    <ul class="g-l"><li><i>🎮</i>Juegos</li><li><i>⚡</i>Premios instantáneos</li><li><i>🏷️</i>Descuentos relámpago</li><li><i>🎂</i>Regalo de cumpleaños</li></ul>
+    <p class="g-s">Todo eso y más, solo por unirte. <b>Unirte es gratis</b> y tarda 30 segundos.</p>
+    <button class="chunk g-cta" data-join type="button">Quiero unirme gratis</button>
+    <img class="g-m1 mc" src="../img/club/mascota-jarra.webp" alt="" width="300" height="386"><img class="g-m2 mc" src="../img/club/mascota-vaso.webp" alt="" width="300" height="386">
+  </section>`;
+}
+const lockI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+function lockedHtml() {
+  const t = (img, h, p) => `<button class="lk" data-join type="button"><span class="lk-i"><img src="../img/club/${img}.webp" alt=""></span><b>${h}</b><small>${p}</small><span class="lk-c">${lockI} Solo socios</span></button>`;
+  return `<section class="stk lock"><div class="rib">LO QUE TE ESPERA</div>
+    <div class="lk-g">${t('obs-limon', 'Juega y gana', 'Corre, esquiva y dispara. Cada día hay un campeón.')}${t('mascota-botella', 'Premios al instante', `Hoy: <b>${esc(est.premio)}</b>`)}${t('obs-chile', 'Descuentos relámpago', 'Ofertas que duran poco, solo para socios.')}${t('mascota-coctelera', 'Regalo de cumpleaños', esc(est.regalo_cumple))}</div></section>`;
+}
+
 // ---------- Registro y tarjeta ----------
 const perk = (ico, txt, cls = '') => `<li class="${cls}"><span class="ic">${ico}</span><span>${txt}</span></li>`;
 function formHtml() {
   const max = new Date(); max.setFullYear(max.getFullYear() - 18);
-  return `<section class="stk join"><div class="jhero"><span class="jrays" aria-hidden="true"></span>
-      <h2 class="jt">Hazte del<span>Club</span></h2><p class="jsub">Tu tarjeta con QR en 30 segundos</p>
-      <span class="jstar" aria-hidden="true">100%<b>gratis</b></span>
-      <img class="jm jm1" src="../img/club/mascota-jarra.webp" alt="" width="110" height="140"><img class="jm jm2" src="../img/club/mascota-botella.webp" alt="" width="110" height="140"></div>
+  return `<section class="stk join"><div class="j-h"><h2>Crea tu tarjeta gratis</h2><p>¿Ya eres socio? Escribe los mismos datos y recuperas tu tarjeta.</p></div>
     <ul class="perks">${perk(A.icoTicket(), 'Tu <b>tarjeta con QR</b> para descuentos y beneficios en el local')}${perk(A.icoCake(), `En tu cumpleaños: <b>${esc(est.regalo_cumple)}</b>`)}${perk(A.icoCup(), `<b>Más intentos</b> al día y premios guardados ${est.guardado_dias} días`)}</ul>
     <form class="form" id="rf" novalidate><label>Celular<input class="in" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></label>
       <label>Fecha de nacimiento<input class="in" name="nac" type="date" max="${max.toISOString().slice(0, 10)}" required></label>
       <label>Apodo para el marcador (opcional)<input class="in" name="ap" maxlength="14" autocomplete="nickname" value="${esc(lsGet('pz_apodo') || '')}"></label>
       <label class="chk"><input type="checkbox" name="ok" required><span>Acepto que El Pretexto guarde mi celular y fecha de nacimiento para el Club, mi tarjeta y promociones. Soy mayor de 18 años.</span></label>
-      <p class="err" id="rerr" role="alert"></p><button class="chunk" type="submit" style="margin-top:0">Quiero mi tarjeta</button></form></section>`;
+      <p class="err" id="rerr" role="alert"></p><button class="chunk" type="submit" style="margin-top:0">Unirme al Club</button></form></section>`;
 }
 function bindForm() {
   const f = $('#rf'); if (!f) return;
@@ -109,7 +137,7 @@ function bindForm() {
       const r = await api.socioRegistrar(f.tel.value, f.nac.value, f.ap.value, true);
       token = r.token; lsSet('pz_club', token); if (f.ap.value.trim()) lsSet('pz_apodo', f.ap.value.trim());
       card = await api.socioTarjeta(token); toast(r.nuevo ? '¡Listo! Ya eres del Club 🎉' : 'Te encontramos: aquí está tu tarjeta', { ms: 3000 }); await load();
-    } catch (x) { er.textContent = x.biz ? x.message : 'Sin conexión. Intenta de nuevo.'; b.disabled = false; b.textContent = 'Quiero mi tarjeta'; }
+    } catch (x) { er.textContent = x.biz ? x.message : 'Sin conexión. Intenta de nuevo.'; b.disabled = false; b.textContent = 'Unirme al Club'; }
   };
 }
 const dataUrl = async url => { const b = await (await fetch(url)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); };
@@ -156,6 +184,7 @@ function confetti(el) {
   for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'cf'; c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};--dx:${(Math.random() - .5) * 120}px;--rt:${Math.random() * 720}deg;animation-delay:${Math.random() * .5}s;border:1.5px solid #0A0A0C`; el.appendChild(c); }
 }
 function openGame(real) {
+  if (!card) return; // solo socios
   playing = true; clearInterval(tick);
   const root = $('#gm-root');
   root.innerHTML = `<div class="gm" role="dialog" aria-modal="true" aria-label="Corre, Pretexto"><div class="gm-top"><button class="gm-x" id="gx" type="button" aria-label="Cerrar">✕</button><b id="gl"></b><span style="width:44px"></span></div>

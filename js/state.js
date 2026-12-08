@@ -1,3 +1,4 @@
+import { ageTtl } from './session.js';
 // Estado de la tienda. Catálogo y ajustes vienen de Supabase (js/api.js); data/*.json es respaldo sin conexión.
 import { api } from './api.js';
 export const K = { cart: 'pz_cart', cust: 'pz_customer', age: 'pz_age', last: 'pz_last', snd: 'pz_snd' };
@@ -94,7 +95,7 @@ export function status(now = new Date()) {
 }
 
 // ---------- Edad (24 h) ----------
-export const ageState = () => { const a = rd(K.age, null); if (!a || Date.now() - a.ts > 864e5) return null; return a.ok; };
+export const ageState = () => { const a = rd(K.age, null); if (!a || Date.now() - a.ts > ageTtl()) return null; return a.ok; };
 export const setAge = ok => wr(K.age, { ok, ts: Date.now() });
 
 // ---------- Eventos (embudo) ----------

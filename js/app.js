@@ -2,12 +2,14 @@ import * as S from './state.js';
 import { icon } from './icons.js';
 import { $, esc, vibrate, tick, toast, hideToast, soundOn, setSound } from './ui.js';
 import { openCheckout } from './checkout.js';
+import { initSession } from './session.js';
 
 const { store } = S;
 const STRONG = new Set(['ron', 'whisky', 'vodka', 'tequila', 'aguardiente', 'gin']);
 let sheetCat = null, longFired = false;
 
 async function init() {
+  initSession('./');
   const q = new URLSearchParams(location.search);
   if (q.has('reset')) {
     Object.values(S.K).forEach(k => localStorage.removeItem(k));
