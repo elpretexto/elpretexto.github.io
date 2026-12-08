@@ -87,8 +87,10 @@ function bindPremio() {
 const perk = (ico, txt, cls = '') => `<li class="${cls}"><span class="ic">${ico}</span><span>${txt}</span></li>`;
 function formHtml() {
   const max = new Date(); max.setFullYear(max.getFullYear() - 18);
-  return `<section class="stk join"><div class="rib">ÚNETE AL CLUB</div>
-    <div class="stk-duo"><img src="../img/club/mascota-jarra.webp" alt="" width="120" height="154"><img src="../img/club/mascota-botella.webp" alt="" width="120" height="154"></div>
+  return `<section class="stk join"><div class="jhero"><span class="jrays" aria-hidden="true"></span>
+      <h2 class="jt">Hazte del<span>Club</span></h2><p class="jsub">Tu tarjeta con QR en 30 segundos</p>
+      <span class="jstar" aria-hidden="true">100%<b>gratis</b></span>
+      <img class="jm jm1" src="../img/club/mascota-jarra.webp" alt="" width="110" height="140"><img class="jm jm2" src="../img/club/mascota-botella.webp" alt="" width="110" height="140"></div>
     <ul class="perks">${perk(A.icoTicket(), 'Tu <b>tarjeta con QR</b> para descuentos y beneficios en el local')}${perk(A.icoCake(), `En tu cumpleaños: <b>${esc(est.regalo_cumple)}</b>`)}${perk(A.icoCup(), `<b>Más intentos</b> al día y premios guardados ${est.guardado_dias} días`)}</ul>
     <form class="form" id="rf" novalidate><label>Celular<input class="in" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></label>
       <label>Fecha de nacimiento<input class="in" name="nac" type="date" max="${max.toISOString().slice(0, 10)}" required></label>

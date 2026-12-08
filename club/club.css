@@ -199,3 +199,30 @@ svg{display:block;max-width:100%}
 
 .gm{--cw:max(220px,min(calc(100vw - 24px),456px,calc((100dvh - 250px) * 1.0833)))}
 @media (max-height:700px){.gm-ov .gm-m{display:none}}
+
+/* Sección "Únete al Club": cabecera impactante */
+.stk.join{padding-top:0;overflow:hidden}
+.jhero{position:relative;margin:0 -18px 16px;height:262px;background:linear-gradient(180deg,var(--p3) 0%,var(--p) 45%,var(--p2) 100%);overflow:hidden;text-align:center;border-bottom:4px solid var(--ink)}
+.jrays{position:absolute;inset:0;background:repeating-conic-gradient(from -4deg at 50% 112%,rgba(255,255,255,.16) 0 7deg,transparent 7deg 15deg)}
+.jt{position:relative;margin:16px 0 0;font:400 clamp(24px,7.6vw,30px)/.92 var(--fd);text-transform:uppercase;color:#fff;text-shadow:0 3px 0 var(--ink)}
+.jt span{display:block;font-size:clamp(46px,15vw,62px);color:#fff;text-shadow:0 5px 0 var(--ink);letter-spacing:.01em;margin-top:2px}
+.jsub{position:relative;margin:8px 0 0;font-size:13px;font-weight:800;color:#fff;opacity:.95}
+.jstar{position:absolute;right:12px;top:14px;width:64px;height:64px;border-radius:50%;background:var(--bone);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-content:center;text-align:center;transform:rotate(12deg);font:400 17px/1 var(--fd)}
+.jstar b{font:900 10px/1 'Outfit',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.jm{position:absolute;bottom:10px;width:34%;max-width:132px;height:auto;filter:drop-shadow(0 4px 0 rgba(10,10,12,.4))}
+.jm1{left:calc(50% - 118px);transform:rotate(-6deg);transform-origin:50% 100%}
+.jm2{left:calc(50% + 0px);transform:rotate(6deg);transform-origin:50% 100%}
+.jhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--ink)}
+@media (max-width:360px){.jm1{left:calc(50% - 104px)}.jstar{width:56px;height:56px;font-size:15px}}
+.perks{margin-top:4px}
+.stk.join .jt{color:#fff;margin-top:20px}
+.stk.join .jt span{color:#fff}
+.jhero{height:300px}
+.jm{width:30%;max-width:112px;bottom:12px}
+.jm1{left:calc(50% - 116px)}.jm2{left:calc(50% + 4px)}
+.jstar{top:16px}
+@media (max-width:360px){.jm{width:29%}.jm1{left:calc(50% - 106px)}.jm2{left:calc(50% + 2px)}}
+.jm{width:auto;max-width:none;height:146px}
+.jm1{left:calc(50% - 112px)}.jm2{left:calc(50% + 2px)}
+.jhero{border-bottom:0}.jhero::after{height:8px}
+@media (max-width:360px){.jm{height:138px}.jm1{left:calc(50% - 104px)}}
